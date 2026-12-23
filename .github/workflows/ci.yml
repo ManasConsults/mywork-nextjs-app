@@ -46,7 +46,8 @@ jobs:
 
   e2e:
     name: E2E Tests (Playwright)
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to 26.04, which Playwright 1.58 cannot install browsers on
+    runs-on: ubuntu-24.04
     needs: quality
     timeout-minutes: 25
     # Every run shares one database and the same fixed e2e.* users; global-teardown deletes

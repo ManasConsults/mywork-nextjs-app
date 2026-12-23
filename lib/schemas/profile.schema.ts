@@ -52,6 +52,7 @@ export const updateBusinessDetailsSchema = z.object({
   businessEmail: z.string().email('Must be a valid email').optional().nullable().or(z.literal('')),
   businessPhone: z.string().max(30).optional().nullable(),
   businessAddress: z.string().max(500).optional().nullable(),
+  gstRegistered: z.boolean().optional(),
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

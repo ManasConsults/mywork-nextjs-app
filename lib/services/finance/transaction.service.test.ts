@@ -29,7 +29,7 @@ const userId = 'user-1';
 const baseTx = {
   id: 'tx-1', userId, accountId: 'acc-1', categoryId: 'cat-1',
   type: 'INCOME' as const, amount: 5000, date: new Date(), description: null,
-  reference: null, workContext: null, isRecurring: false, recurringId: null,
+  reference: null, gstAmount: null, workContext: null, isRecurring: false, recurringId: null,
   recurFrequency: null, recurEndsAt: null, createdAt: new Date(), updatedAt: new Date(),
 };
 

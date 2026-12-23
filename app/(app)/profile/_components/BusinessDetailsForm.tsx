@@ -14,6 +14,7 @@ interface BusinessDetailsFormProps {
   initialBusinessEmail: string | null;
   initialBusinessPhone: string | null;
   initialBusinessAddress: string | null;
+  initialGstRegistered: boolean;
 }
 
 export function BusinessDetailsForm({
@@ -22,10 +23,12 @@ export function BusinessDetailsForm({
   initialBusinessEmail,
   initialBusinessPhone,
   initialBusinessAddress,
+  initialGstRegistered,
 }: BusinessDetailsFormProps): React.JSX.Element {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [gstRegistered, setGstRegistered] = useState(initialGstRegistered);
   const [fields, setFields] = useState({
     businessName: initialBusinessName ?? '',
     abn: initialAbn ?? '',
@@ -51,6 +54,7 @@ export function BusinessDetailsForm({
         businessEmail: fields.businessEmail || null,
         businessPhone: fields.businessPhone || null,
         businessAddress: fields.businessAddress || null,
+        gstRegistered,
       });
 
       if (!result.success) {
@@ -102,6 +106,26 @@ export function BusinessDetailsForm({
         />
         <p className="text-xs text-muted-foreground">Australian Business Number — included on invoices</p>
       </div>
+
+      <label className="flex min-h-11 cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          checked={gstRegistered}
+          onChange={(e) => {
+            setGstRegistered(e.target.checked);
+            setSuccess(false);
+          }}
+          disabled={isPending}
+          className="mt-0.5 size-4 rounded border-border text-primary focus:ring-ring"
+          aria-describedby="gstRegistered-hint"
+        />
+        <span className="flex flex-col gap-0.5">
+          <span className="text-sm font-medium text-foreground">Registered for GST</span>
+          <span id="gstRegistered-hint" className="text-xs text-muted-foreground">
+            Adds a GST field to business expenses and a BAS section to the tax summary.
+          </span>
+        </span>
+      </label>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="businessEmail">Business Email</Label>
