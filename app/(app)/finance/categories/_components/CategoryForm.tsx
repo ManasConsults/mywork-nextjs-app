@@ -19,10 +19,20 @@ const CATEGORY_TYPE_LABELS: Record<CategoryType, string> = {
   BUSINESS: 'Business',
 };
 
+const COVERED_BY_OPTIONS = [
+  { value: 'NONE', label: 'Not covered' },
+  { value: 'WFH_FIXED_RATE', label: 'WFH fixed rate (energy, internet, phone, stationery)' },
+  { value: 'CAR_CENTS_PER_KM', label: 'Car cents per km (fuel, servicing, rego, insurance)' },
+] as const;
+
+type CoveredByOption = (typeof COVERED_BY_OPTIONS)[number]['value'];
+
 interface FieldErrors {
   name?: string[];
   type?: string[];
   colour?: string[];
+  businessUsePct?: string[];
+  coveredBy?: string[];
 }
 
 interface CategoryFormProps {
@@ -39,6 +49,8 @@ export function CategoryForm({
   const [rootError, setRootError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [type, setType] = useState(category?.type ?? 'PERSONAL');
+  const [coveredBy, setCoveredBy] = useState<CoveredByOption>(category?.coveredBy ?? 'NONE');
+  const isTaxRelevant = type !== 'PERSONAL';
 
   const isEdit = !!category;
   const showBusiness = employmentType !== 'EMPLOYED';
@@ -54,6 +66,9 @@ export function CategoryForm({
       name: (fd.get('name') as string).trim(),
       type,
       colour: (fd.get('colour') as string).trim() || undefined,
+      // Personal spending is never deductible, so its tax settings are reset rather than kept stale
+      businessUsePct: isTaxRelevant ? Number(fd.get('businessUsePct')) : 100,
+      coveredBy: isTaxRelevant && coveredBy !== 'NONE' ? coveredBy : null,
     };
 
     if (isEdit) {
@@ -125,6 +140,32 @@ export function CategoryForm({
         </Select>
         {fieldErrors.type?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.type[0]}</p>}
       </div>
+
+      {isTaxRelevant && (
+        <>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="businessUsePct">Work / business use %</Label>
+            <Input id="businessUsePct" name="businessUsePct" type="number" inputMode="numeric" min={0} max={100} step={1} defaultValue={category?.businessUsePct ?? 100} disabled={isPending} aria-invalid={!!fieldErrors.businessUsePct} aria-describedby="businessUsePct-hint" />
+            {fieldErrors.businessUsePct?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.businessUsePct[0]}</p>}
+            <p id="businessUsePct-hint" className="text-xs text-muted-foreground">Share of each expense that is deductible, e.g. 60 for a phone used 60% for work.</p>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>Covered by an ATO rate</Label>
+            <Select value={coveredBy} onValueChange={(v) => setCoveredBy(v as CoveredByOption)} disabled={isPending}>
+              <SelectTrigger aria-invalid={!!fieldErrors.coveredBy} aria-describedby="coveredBy-hint">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {COVERED_BY_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p id="coveredBy-hint" className="text-xs text-muted-foreground">When you claim that rate for the year, expenses in this category are left out of the tax summary so they are not claimed twice.</p>
+          </div>
+        </>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="colour">Colour (optional)</Label>

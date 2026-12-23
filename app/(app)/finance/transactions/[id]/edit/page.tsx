@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { authOptions } from '@/lib/auth/auth';
 import { getAccounts } from '@/lib/services/finance/account.service';
 import { getCategories } from '@/lib/services/finance/category.service';
+import { getUserById } from '@/lib/services/user.service';
 import { getTransactionById } from '@/lib/services/finance/transaction.service';
 import { TransactionForm } from '../../_components/TransactionForm';
 
@@ -23,10 +24,11 @@ export default async function EditTransactionPage({
 
   const { id } = await params;
 
-  const [transaction, accounts, categories] = await Promise.all([
+  const [transaction, accounts, categories, user] = await Promise.all([
     getTransactionById(userId, id),
     getAccounts(userId),
     getCategories(userId),
+    getUserById(userId),
   ]);
 
   if (!transaction) {
@@ -41,6 +43,7 @@ export default async function EditTransactionPage({
           accounts={accounts}
           categories={categories}
           employmentType={employmentType}
+          gstRegistered={user?.gstRegistered ?? false}
         />
       </div>
     </div>

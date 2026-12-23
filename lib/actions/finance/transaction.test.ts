@@ -25,7 +25,7 @@ const CAT_ID = '00000000-0000-4000-8000-000000000002';
 const baseTx = {
   id: 'tx-1', userId: 'user-1', accountId: ACC_ID, categoryId: CAT_ID,
   type: 'INCOME' as const, amount: 5000, date: new Date(), description: null,
-  reference: null, workContext: null, isRecurring: false, recurringId: null,
+  reference: null, gstAmount: null, workContext: null, isRecurring: false, recurringId: null,
   recurFrequency: null, recurEndsAt: null, createdAt: new Date(), updatedAt: new Date(),
 };
 

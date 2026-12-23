@@ -16,6 +16,8 @@ jest.mock('@/lib/db/prisma', () => {
       client: delegate(),
       account: delegate(),
       category: delegate(),
+      taxYearSetting: delegate(),
+      asset: delegate(),
       feedbackSubmission: delegate(),
     },
   };

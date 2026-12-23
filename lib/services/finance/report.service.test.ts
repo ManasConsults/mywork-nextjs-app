@@ -7,12 +7,12 @@ import {
 
 jest.mock('@/lib/db/prisma', () => ({
   prisma: {
-    transaction: {
-      findMany: jest.fn(),
-    },
-    workLog: {
-      findMany: jest.fn(),
-    },
+    transaction: { findMany: jest.fn() },
+    workLog: { findMany: jest.fn(), aggregate: jest.fn() },
+    user: { findUnique: jest.fn() },
+    taxYearSetting: { findUnique: jest.fn() },
+    asset: { findMany: jest.fn() },
+    invoice: { findMany: jest.fn() },
   },
 }));
 
@@ -20,6 +20,11 @@ import { prisma } from '@/lib/db/prisma';
 
 const mockTxFindMany = (prisma.transaction as jest.Mocked<typeof prisma.transaction>).findMany;
 const mockWlFindMany = (prisma.workLog as jest.Mocked<typeof prisma.workLog>).findMany;
+const mockWlAggregate = (prisma.workLog as jest.Mocked<typeof prisma.workLog>).aggregate;
+const mockUserFindUnique = (prisma.user as jest.Mocked<typeof prisma.user>).findUnique;
+const mockSettingFindUnique = (prisma.taxYearSetting as jest.Mocked<typeof prisma.taxYearSetting>).findUnique;
+const mockAssetFindMany = (prisma.asset as jest.Mocked<typeof prisma.asset>).findMany;
+const mockInvoiceFindMany = (prisma.invoice as jest.Mocked<typeof prisma.invoice>).findMany;
 
 const userId = 'user-1';
 
@@ -155,50 +160,88 @@ describe('getCashFlow', () => {
 // ─── getTaxSummary ────────────────────────────────────────────────────────────
 
 describe('getTaxSummary', () => {
-  const taxYearStart = new Date(2025, 6, 1);
-
   let seq = 0;
   function tx(
     type: 'INCOME' | 'EXPENSE',
     amount: number,
     categoryName: string,
     categoryType: 'BUSINESS' | 'WORK_RELATED' | 'PERSONAL',
+    extra: { businessUsePct?: number; coveredBy?: 'WFH_FIXED_RATE' | 'CAR_CENTS_PER_KM' | null; gstAmount?: number | null; date?: Date } = {},
   ): Record<string, unknown> {
     seq += 1;
     return {
       id: `tx-${seq}`,
-      date: new Date(2025, 7, seq),
+      categoryId: `cat-${categoryName}`,
+      date: extra.date ?? new Date(2025, 7, (seq % 28) + 1),
       type,
       amount,
+      gstAmount: extra.gstAmount ?? null,
       description: `Item ${seq}`,
       reference: null,
-      category: { name: categoryName, type: categoryType },
+      category: {
+        name: categoryName,
+        type: categoryType,
+        businessUsePct: extra.businessUsePct ?? 100,
+        coveredBy: extra.coveredBy ?? null,
+      },
       account: { name: 'Everyday' },
     };
   }
 
-  it('separates business income from business expenses', async () => {
-    mockTxFindMany.mockResolvedValue([
-      tx('INCOME', 50000, 'Freelance', 'BUSINESS'),
-      tx('EXPENSE', 5000, 'Software', 'BUSINESS'),
-    ] as never);
+  function setup({
+    rows = [],
+    gstRegistered = false,
+    setting = null,
+    timesheetMinutes = null,
+    assets = [],
+    invoices = [],
+  }: {
+    rows?: Record<string, unknown>[];
+    gstRegistered?: boolean;
+    setting?: Record<string, unknown> | null;
+    timesheetMinutes?: number | null;
+    assets?: Record<string, unknown>[];
+    invoices?: { taxAmount: number; paidAt: Date }[];
+  } = {}): void {
+    mockTxFindMany.mockResolvedValue(rows as never);
+    mockUserFindUnique.mockResolvedValue({ gstRegistered } as never);
+    mockSettingFindUnique.mockResolvedValue(setting as never);
+    mockWlAggregate.mockResolvedValue({ _sum: { timeSpent: timesheetMinutes } } as never);
+    mockAssetFindMany.mockResolvedValue(assets as never);
+    mockInvoiceFindMany.mockResolvedValue(invoices as never);
+  }
 
-    const result = await getTaxSummary(userId, taxYearStart);
+  const setting = (values: Record<string, number | null>): Record<string, unknown> => ({
+    wfhHoursEmployed: null,
+    wfhHoursBusiness: null,
+    carKmEmployed: null,
+    carKmBusiness: null,
+    ...values,
+  });
+
+  it('separates business income from business expenses', async () => {
+    setup({ rows: [tx('INCOME', 50000, 'Freelance', 'BUSINESS'), tx('EXPENSE', 5000, 'Software', 'BUSINESS')] });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
 
     expect(result.businessIncome).toBe(50000);
     expect(result.businessIncomeByCategory).toEqual([{ categoryName: 'Freelance', amount: 50000 }]);
-    expect(result.businessExpenses).toEqual([{ categoryName: 'Software', amount: 5000 }]);
+    expect(result.business.expenses).toEqual([
+      { categoryName: 'Software', amount: 5000, businessUsePct: 100, claimable: 5000, excludedBy: null },
+    ]);
     expect(result.netBusinessProfit).toBe(45000);
   });
 
   it('groups business income by category', async () => {
-    mockTxFindMany.mockResolvedValue([
-      tx('INCOME', 1000, 'Consulting', 'BUSINESS'),
-      tx('INCOME', 2000, 'Consulting', 'BUSINESS'),
-      tx('INCOME', 500, 'Sales', 'BUSINESS'),
-    ] as never);
+    setup({
+      rows: [
+        tx('INCOME', 1000, 'Consulting', 'BUSINESS'),
+        tx('INCOME', 2000, 'Consulting', 'BUSINESS'),
+        tx('INCOME', 500, 'Sales', 'BUSINESS'),
+      ],
+    });
 
-    const result = await getTaxSummary(userId, taxYearStart);
+    const result = await getTaxSummary(userId, 'AU', 2025);
 
     expect(result.businessIncomeByCategory).toEqual([
       { categoryName: 'Consulting', amount: 3000 },
@@ -207,47 +250,184 @@ describe('getTaxSummary', () => {
     expect(result.businessIncome).toBe(3500);
   });
 
-  it('separates work-related expenses', async () => {
-    mockTxFindMany.mockResolvedValue([tx('EXPENSE', 1200, 'Travel', 'WORK_RELATED')] as never);
+  it('puts work-related expenses in their own deduction group', async () => {
+    setup({ rows: [tx('EXPENSE', 1200, 'Travel', 'WORK_RELATED')] });
 
-    const result = await getTaxSummary(userId, taxYearStart);
+    const result = await getTaxSummary(userId, 'AU', 2025);
 
-    expect(result.workRelatedExpenses).toEqual([{ categoryName: 'Travel', amount: 1200 }]);
-    expect(result.businessExpenses).toHaveLength(0);
+    expect(result.workRelated.expenses).toEqual([expect.objectContaining({ categoryName: 'Travel', claimable: 1200 })]);
+    expect(result.workRelated.total).toBe(1200);
+    expect(result.business.expenses).toHaveLength(0);
   });
 
-  it('aggregates multiple expense rows under the same category name', async () => {
-    mockTxFindMany.mockResolvedValue([
-      tx('EXPENSE', 1000, 'Software', 'BUSINESS'),
-      tx('EXPENSE', 2000, 'Software', 'BUSINESS'),
-    ] as never);
+  it('aggregates multiple expense rows under the same category', async () => {
+    setup({ rows: [tx('EXPENSE', 1000, 'Software', 'BUSINESS'), tx('EXPENSE', 2000, 'Software', 'BUSINESS')] });
 
-    const result = await getTaxSummary(userId, taxYearStart);
+    const result = await getTaxSummary(userId, 'AU', 2025);
 
-    expect(result.businessExpenses).toEqual([{ categoryName: 'Software', amount: 3000 }]);
+    expect(result.business.expenses).toEqual([expect.objectContaining({ categoryName: 'Software', amount: 3000, claimable: 3000 })]);
+  });
+
+  it('applies the category business-use percentage', async () => {
+    setup({ rows: [tx('EXPENSE', 10000, 'Phone', 'WORK_RELATED', { businessUsePct: 60 })] });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
+
+    expect(result.workRelated.expenses[0]).toEqual(expect.objectContaining({ amount: 10000, businessUsePct: 60, claimable: 6000 }));
+    expect(result.workRelated.total).toBe(6000);
+  });
+
+  it('claims employed WFH hours at the fixed rate for the year', async () => {
+    setup({ setting: setting({ wfhHoursEmployed: 500 }) });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
+
+    expect(result.workRelated.wfh).toEqual({ quantity: 500, rateCents: 70, amount: 35000 });
+    expect(result.workRelated.total).toBe(35000);
+  });
+
+  it('derives business WFH hours from timesheets when none are entered', async () => {
+    setup({ timesheetMinutes: 6000 });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
+
+    expect(result.inputs.timesheetHours).toBe(100);
+    expect(result.business.wfh).toEqual({ quantity: 100, rateCents: 70, amount: 7000 });
+    expect(mockWlAggregate).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ userId, billable: true, clientId: { not: null } }) }),
+    );
+  });
+
+  it('prefers entered business WFH hours over timesheet hours', async () => {
+    setup({ timesheetMinutes: 6000, setting: setting({ wfhHoursBusiness: 40 }) });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
+
+    expect(result.business.wfh?.quantity).toBe(40);
+  });
+
+  it('claims car km at the cents-per-km rate', async () => {
+    setup({ setting: setting({ carKmBusiness: 1000 }) });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
+
+    expect(result.business.car).toEqual({ quantity: 1000, rateCents: 88, amount: 88000 });
+  });
+
+  it('excludes categories covered by a rate that is being claimed', async () => {
+    setup({
+      setting: setting({ wfhHoursEmployed: 100 }),
+      rows: [
+        tx('EXPENSE', 5000, 'Internet', 'WORK_RELATED', { coveredBy: 'WFH_FIXED_RATE' }),
+        tx('EXPENSE', 3000, 'Fuel', 'WORK_RELATED', { coveredBy: 'CAR_CENTS_PER_KM' }),
+      ],
+    });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
+
+    const [internet, fuel] = result.workRelated.expenses;
+    expect(internet).toEqual(expect.objectContaining({ claimable: 0, excludedBy: 'WFH_FIXED_RATE' }));
+    // No car km claimed, so fuel stays claimable
+    expect(fuel).toEqual(expect.objectContaining({ claimable: 3000, excludedBy: null }));
+    expect(result.workRelated.total).toBe(7000 + 3000);
+  });
+
+  it('only excludes covered categories within the same context', async () => {
+    setup({
+      setting: setting({ wfhHoursEmployed: 100 }),
+      rows: [tx('EXPENSE', 5000, 'Internet', 'BUSINESS', { coveredBy: 'WFH_FIXED_RATE' })],
+    });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
+
+    expect(result.business.expenses[0]).toEqual(expect.objectContaining({ claimable: 5000, excludedBy: null }));
+  });
+
+  it('includes depreciation by asset context', async () => {
+    setup({
+      assets: [
+        { id: 'a1', name: 'Laptop', cost: 250000, purchaseDate: new Date(2025, 6, 1), effectiveLifeYears: 2, workUsePct: 100, workContext: 'EMPLOYED' },
+        { id: 'a2', name: 'Monitor', cost: 50000, purchaseDate: new Date(2025, 8, 1), effectiveLifeYears: 4, workUsePct: 100, workContext: 'SOLE_TRADER' },
+      ],
+    });
+
+    const result = await getTaxSummary(userId, 'AU', 2025);
+
+    expect(result.workRelated.depreciation).toEqual([expect.objectContaining({ assetId: 'a1', method: 'PRIME_COST', deduction: 125000 })]);
+    expect(result.business.depreciation).toEqual([expect.objectContaining({ assetId: 'a2', method: 'IMMEDIATE', deduction: 50000 })]);
+    expect(result.business.total).toBe(50000);
+  });
+
+  describe('GST', () => {
+    it('is omitted when the user is not registered, and GST stays part of the deductible cost', async () => {
+      setup({
+        rows: [tx('EXPENSE', 1100, 'Software', 'BUSINESS', { gstAmount: 100 })],
+        invoices: [{ taxAmount: 1000, paidAt: new Date(2025, 7, 1) }],
+      });
+
+      const result = await getTaxSummary(userId, 'AU', 2025);
+
+      expect(result.gst).toBeNull();
+      expect(result.gstCollected).toBe(0);
+      expect(result.business.expensesClaimable).toBe(1100);
+    });
+
+    it('reports collected and paid GST by quarter and deducts expenses ex-GST', async () => {
+      setup({
+        gstRegistered: true,
+        rows: [
+          tx('INCOME', 11000, 'Consulting', 'BUSINESS'),
+          tx('EXPENSE', 1100, 'Software', 'BUSINESS', { gstAmount: 100, date: new Date(2025, 7, 10) }),
+          tx('EXPENSE', 2200, 'Phone', 'BUSINESS', { gstAmount: 200, businessUsePct: 50, date: new Date(2025, 10, 10) }),
+          tx('EXPENSE', 550, 'Course', 'WORK_RELATED', { gstAmount: 50 }),
+        ],
+        invoices: [{ taxAmount: 1000, paidAt: new Date(2025, 7, 15) }],
+      });
+
+      const result = await getTaxSummary(userId, 'AU', 2025);
+
+      expect(result.gst?.quarters.map((q) => [q.collected, q.paid])).toEqual([
+        [1000, 100],
+        [0, 100],
+        [0, 0],
+        [0, 0],
+      ]);
+      expect(result.gst).toEqual(expect.objectContaining({ collected: 1000, paid: 200, net: 800 }));
+      expect(result.assessableBusinessIncome).toBe(10000);
+      // Software 1000 ex-GST + phone (2200 − 200) × 50%
+      expect(result.business.expensesClaimable).toBe(1000 + 1000);
+      // Employees cannot claim GST credits
+      expect(result.workRelated.expensesClaimable).toBe(550);
+      expect(result.netBusinessProfit).toBe(10000 - 2000);
+    });
+
+    it('caps a recorded GST amount at the transaction amount', async () => {
+      setup({ gstRegistered: true, rows: [tx('EXPENSE', 100, 'Software', 'BUSINESS', { gstAmount: 500 })] });
+
+      const result = await getTaxSummary(userId, 'AU', 2025);
+
+      expect(result.gst?.paid).toBe(100);
+      expect(result.business.expensesClaimable).toBe(0);
+    });
   });
 
   it('itemises exactly the transactions behind the totals', async () => {
     const income = tx('INCOME', 50000, 'Freelance', 'BUSINESS');
-    const expense = tx('EXPENSE', 1200, 'Travel', 'WORK_RELATED');
-    mockTxFindMany.mockResolvedValue([
-      income,
-      tx('INCOME', 9999, 'Allowance', 'WORK_RELATED'),
-      expense,
-    ] as never);
+    const expense = tx('EXPENSE', 1200, 'Travel', 'WORK_RELATED', { businessUsePct: 50 });
+    setup({ rows: [income, tx('INCOME', 9999, 'Allowance', 'WORK_RELATED'), expense] });
 
-    const result = await getTaxSummary(userId, taxYearStart);
+    const result = await getTaxSummary(userId, 'AU', 2025);
 
     expect(result.transactions).toEqual([
-      expect.objectContaining({ id: income.id, type: 'INCOME', categoryType: 'BUSINESS', accountName: 'Everyday', amount: 50000 }),
-      expect.objectContaining({ id: expense.id, type: 'EXPENSE', categoryType: 'WORK_RELATED', amount: 1200 }),
+      expect.objectContaining({ id: income.id, type: 'INCOME', categoryType: 'BUSINESS', accountName: 'Everyday', amount: 50000, claimable: 50000 }),
+      expect.objectContaining({ id: expense.id, type: 'EXPENSE', categoryType: 'WORK_RELATED', amount: 1200, businessUsePct: 50, claimable: 600 }),
     ]);
   });
 
   it('queries the full tax year in date order', async () => {
-    mockTxFindMany.mockResolvedValue([] as never);
+    setup();
 
-    const result = await getTaxSummary(userId, taxYearStart);
+    const result = await getTaxSummary(userId, 'AU', 2025);
 
     expect(result.taxYearStart).toEqual(new Date(2025, 6, 1));
     expect(result.taxYearEnd).toEqual(new Date(2026, 5, 30, 23, 59, 59, 999));
@@ -257,13 +437,19 @@ describe('getTaxSummary', () => {
         orderBy: { date: 'asc' },
       }),
     );
+    expect(mockSettingFindUnique).toHaveBeenCalledWith({
+      where: { userId_taxRegion_taxYear: { userId, taxRegion: 'AU', taxYear: 2025 } },
+    });
   });
 
-  it('returns zeros when no transactions', async () => {
-    mockTxFindMany.mockResolvedValue([] as never);
-    const result = await getTaxSummary(userId, taxYearStart);
+  it('returns zeros and no rate claims when there is no data', async () => {
+    setup();
+    const result = await getTaxSummary(userId, 'AU', 2025);
     expect(result.businessIncome).toBe(0);
     expect(result.netBusinessProfit).toBe(0);
+    expect(result.business.wfh).toBeNull();
+    expect(result.workRelated.car).toBeNull();
+    expect(result.business.total).toBe(0);
     expect(result.transactions).toEqual([]);
   });
 });

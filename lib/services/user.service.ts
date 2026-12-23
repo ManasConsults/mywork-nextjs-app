@@ -74,6 +74,7 @@ export async function updateBusinessDetails(
     businessEmail?: string | null;
     businessPhone?: string | null;
     businessAddress?: string | null;
+    gstRegistered?: boolean;
   },
 ): Promise<User> {
   return prisma.user.update({
@@ -84,6 +85,7 @@ export async function updateBusinessDetails(
       ...(data.businessEmail !== undefined ? { businessEmail: data.businessEmail || null } : {}),
       ...(data.businessPhone !== undefined ? { businessPhone: data.businessPhone || null } : {}),
       ...(data.businessAddress !== undefined ? { businessAddress: data.businessAddress || null } : {}),
+      ...(data.gstRegistered !== undefined ? { gstRegistered: data.gstRegistered } : {}),
     },
   });
 }

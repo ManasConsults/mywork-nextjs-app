@@ -56,3 +56,25 @@ describe('updateCategorySchema', () => {
     expect(updateCategorySchema.safeParse({ name: 'Bills' }).success).toBe(true);
   });
 });
+
+describe('category tax settings', () => {
+  const base = { name: 'Phone', type: 'WORK_RELATED' as const };
+
+  it('accepts a business-use percentage between 0 and 100', () => {
+    expect(createCategorySchema.safeParse({ ...base, businessUsePct: 0 }).success).toBe(true);
+    expect(createCategorySchema.safeParse({ ...base, businessUsePct: 60 }).success).toBe(true);
+    expect(createCategorySchema.safeParse({ ...base, businessUsePct: 100 }).success).toBe(true);
+  });
+
+  it('rejects a business-use percentage outside 0–100 or not whole', () => {
+    expect(createCategorySchema.safeParse({ ...base, businessUsePct: 101 }).success).toBe(false);
+    expect(createCategorySchema.safeParse({ ...base, businessUsePct: -1 }).success).toBe(false);
+    expect(createCategorySchema.safeParse({ ...base, businessUsePct: 33.3 }).success).toBe(false);
+  });
+
+  it('accepts a covering rate or null, and rejects unknown values', () => {
+    expect(createCategorySchema.safeParse({ ...base, coveredBy: 'WFH_FIXED_RATE' }).success).toBe(true);
+    expect(updateCategorySchema.safeParse({ coveredBy: null }).success).toBe(true);
+    expect(createCategorySchema.safeParse({ ...base, coveredBy: 'ACTUAL_COST' }).success).toBe(false);
+  });
+});

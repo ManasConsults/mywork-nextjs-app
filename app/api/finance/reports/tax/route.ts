@@ -8,7 +8,7 @@ import { getTaxSummary } from '@/lib/services/finance/report.service';
 import { generateTaxSummaryPdfBuffer } from '@/lib/pdf/generateTaxSummaryPdf';
 import { buildTaxSummaryCsv } from '@/lib/utils/tax-summary-csv';
 import { DEFAULT_CURRENCY } from '@/lib/utils/money';
-import { TAX_REGIONS, getTaxYearStart, parseTaxParams, taxYearLabel } from '@/lib/utils/tax-year';
+import { TAX_REGIONS, parseTaxParams, taxYearLabel } from '@/lib/utils/tax-year';
 
 const formatSchema = z.enum(['pdf', 'csv']);
 
@@ -28,7 +28,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   const currency = session.user.currency ?? DEFAULT_CURRENCY;
   const { taxRegion, taxYear } = parseTaxParams(searchParams.get('taxRegion'), searchParams.get('taxYear'));
 
-  const summary = await getTaxSummary(userId, getTaxYearStart(taxRegion, taxYear));
+  const summary = await getTaxSummary(userId, taxRegion, taxYear);
   // ASCII hyphen: the en dash in taxYearLabel is unsafe in a Content-Disposition filename
   const filename = `tax-summary-${taxRegion}-${taxYearLabel(taxYear).replace('–', '-')}`;
 
@@ -42,13 +42,18 @@ export async function GET(request: Request): Promise<NextResponse> {
     });
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { name: true, businessName: true, abn: true },
-  });
+  const [user, previous] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true, businessName: true, abn: true },
+    }),
+    getTaxSummary(userId, taxRegion, taxYear - 1),
+  ]);
 
   const buffer = await generateTaxSummaryPdfBuffer({
     summary,
+    previous,
+    previousTaxYearLabel: taxYearLabel(taxYear - 1),
     currency,
     regionLabel: TAX_REGIONS[taxRegion].label,
     taxYearLabel: taxYearLabel(taxYear),

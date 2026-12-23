@@ -47,6 +47,7 @@ const TITLE_MAP: TitleEntry[] = [
 
   // Finance — other
   { pattern: '/finance/categories',       title: 'Categories' },
+  { pattern: '/finance/assets',           title: 'Assets' },
   { pattern: '/finance/timesheets',       title: 'Timesheets' },
   { pattern: '/finance/reports',          title: 'Reports' },
   { pattern: '/finance',                  title: 'Finance' },
