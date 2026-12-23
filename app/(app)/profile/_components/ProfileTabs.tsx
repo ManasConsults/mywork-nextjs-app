@@ -37,6 +37,7 @@ interface ProfileTabsProps {
   businessEmail: string | null;
   businessPhone: string | null;
   businessAddress: string | null;
+  gstRegistered: boolean;
 }
 
 type TabId = 'profile' | 'settings' | 'security' | 'account' | 'employment' | 'business';
@@ -58,6 +59,7 @@ export function ProfileTabs({
   businessEmail,
   businessPhone,
   businessAddress,
+  gstRegistered,
 }: ProfileTabsProps): React.JSX.Element {
   const isSoleTrader = employmentType === 'SOLE_TRADER' || employmentType === 'BOTH';
 
@@ -101,6 +103,7 @@ export function ProfileTabs({
               initialBusinessEmail={businessEmail}
               initialBusinessPhone={businessPhone}
               initialBusinessAddress={businessAddress}
+              initialGstRegistered={gstRegistered}
             />
           </TabsContent>
         )}

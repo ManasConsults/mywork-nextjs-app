@@ -70,6 +70,7 @@ export default async function ProfilePage(): Promise<React.JSX.Element> {
           businessEmail={user.businessEmail}
           businessPhone={user.businessPhone}
           businessAddress={user.businessAddress}
+          gstRegistered={user.gstRegistered}
         />
       </div>
     </div>

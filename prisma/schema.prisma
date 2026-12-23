@@ -70,6 +70,12 @@ enum WorkContext {
   SOLE_TRADER
 }
 
+/// ATO rate-based claim that already covers a category's costs; claiming both is double-dipping
+enum CoveredByRate {
+  WFH_FIXED_RATE
+  CAR_CENTS_PER_KM
+}
+
 enum InvoiceStatus {
   DRAFT
   SENT
@@ -117,6 +123,7 @@ model User {
   businessEmail   String?
   businessPhone   String?
   businessAddress String?
+  gstRegistered   Boolean   @default(false)
   /// When the user accepted the Terms/Privacy Policy; null until first acceptance
   termsAcceptedAt DateTime?
   /// LEGAL_VERSION the user accepted
@@ -135,6 +142,8 @@ model User {
   invoices             Invoice[]
   feedbackSubmissions  FeedbackSubmission[]
   passwordResetTokens  PasswordResetToken[]
+  taxYearSettings      TaxYearSetting[]
+  assets               Asset[]
 
   @@index([deletionRequestedAt])
   @@map("users")
@@ -302,6 +311,9 @@ model Category {
   parentId     String?
   colour       String?
   icon         String?
+  /// Share of each transaction that is deductible (0–100); applies to WORK_RELATED / BUSINESS only
+  businessUsePct Int         @default(100)
+  coveredBy    CoveredByRate?
   createdAt    DateTime      @default(now())
   parent       Category?     @relation("CategoryChildren", fields: [parentId], references: [id])
   children     Category[]    @relation("CategoryChildren")
@@ -318,6 +330,8 @@ model Transaction {
   categoryId     String
   type           TransactionType
   amount         Int
+  /// GST included in amount (minor units); only meaningful on business expenses of GST-registered users
+  gstAmount      Int?
   description    String?
   reference      String?
   date           DateTime
@@ -403,6 +417,47 @@ model InvoiceLineItem {
   workLog     WorkLog? @relation(fields: [workLogId], references: [id])
 
   @@map("invoice_line_items")
+}
+
+// ─── Tax models ───────────────────────────────────────────────────────────────
+
+/// Per-tax-year inputs for rate-based deductions (FR-FIN-16)
+model TaxYearSetting {
+  id               String   @id @default(uuid())
+  userId           String
+  taxRegion        String
+  /// Starting calendar year: AU 2025 = 1 Jul 2025 – 30 Jun 2026
+  taxYear          Int
+  wfhHoursEmployed Float?
+  /// Null = derive from timesheet hours
+  wfhHoursBusiness Float?
+  carKmEmployed    Int?
+  carKmBusiness    Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, taxRegion, taxYear])
+  @@map("tax_year_settings")
+}
+
+/// Depreciating asset used for work or business
+model Asset {
+  id                 String      @id @default(uuid())
+  userId             String
+  name               String
+  cost               Int
+  /// Date first used or installed ready for use
+  purchaseDate       DateTime
+  effectiveLifeYears Float
+  workUsePct         Int         @default(100)
+  workContext        WorkContext
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purchaseDate])
+  @@map("assets")
 }
 
 // ─── Feedback model ───────────────────────────────────────────────────────────

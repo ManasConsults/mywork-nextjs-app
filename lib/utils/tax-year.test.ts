@@ -1,7 +1,9 @@
 import {
   TAX_YEAR_OPTION_COUNT,
   currentTaxYear,
+  getTaxYearRates,
   getTaxYearStart,
+  taxYearQuarters,
   parseTaxParams,
   taxYearLabel,
   taxYearOptions,
@@ -61,5 +63,40 @@ describe('parseTaxParams', () => {
   it('falls back for unknown regions and years outside the offered range', () => {
     expect(parseTaxParams('UK', 'uk-2025', now)).toEqual({ taxRegion: 'AU', taxYear: 2026 });
     expect(parseTaxParams('AU', '2010', now)).toEqual({ taxRegion: 'AU', taxYear: 2026 });
+  });
+});
+
+describe('getTaxYearRates', () => {
+  it('returns published ATO rates', () => {
+    expect(getTaxYearRates('AU', 2024)).toEqual({
+      wfhCentsPerHour: 70,
+      carCentsPerKm: 88,
+      instantWriteOffLimit: 2_000_000,
+      provisional: false,
+    });
+    expect(getTaxYearRates('AU', 2023).wfhCentsPerHour).toBe(67);
+  });
+
+  it('marks years beyond the table as provisional, carrying the latest rates forward', () => {
+    expect(getTaxYearRates('AU', 2030)).toEqual({ ...getTaxYearRates('AU', 2026), provisional: true });
+  });
+
+  it('marks years before the table as provisional, using the earliest rates', () => {
+    expect(getTaxYearRates('AU', 2015)).toEqual({ ...getTaxYearRates('AU', 2021), provisional: true });
+  });
+});
+
+describe('taxYearQuarters', () => {
+  it('splits the Australian tax year into BAS quarters', () => {
+    const quarters = taxYearQuarters('AU', 2025);
+    expect(quarters.map((q) => q.label)).toEqual([
+      'Q1 (Jul–Sep)',
+      'Q2 (Oct–Dec)',
+      'Q3 (Jan–Mar)',
+      'Q4 (Apr–Jun)',
+    ]);
+    expect(quarters[0].start).toEqual(new Date(2025, 6, 1));
+    expect(quarters[0].end).toEqual(new Date(2025, 8, 30, 23, 59, 59, 999));
+    expect(quarters[3].end).toEqual(new Date(2026, 5, 30, 23, 59, 59, 999));
   });
 });

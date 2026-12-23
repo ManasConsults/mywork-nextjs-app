@@ -110,6 +110,20 @@ export const ACCOUNT_DATA_REGISTRY: readonly AccountDataEntry[] = [
       prisma.category.findMany({ where: { userId, ...cursor(afterId) }, orderBy: { id: 'asc' }, take }),
   },
   {
+    model: 'TaxYearSetting',
+    exportKey: 'taxYearSettings',
+    erase: async (tx, userId) => (await tx.taxYearSetting.deleteMany({ where: { userId } })).count,
+    readPage: (userId, afterId, take) =>
+      prisma.taxYearSetting.findMany({ where: { userId, ...cursor(afterId) }, orderBy: { id: 'asc' }, take }),
+  },
+  {
+    model: 'Asset',
+    exportKey: 'assets',
+    erase: async (tx, userId) => (await tx.asset.deleteMany({ where: { userId } })).count,
+    readPage: (userId, afterId, take) =>
+      prisma.asset.findMany({ where: { userId, ...cursor(afterId) }, orderBy: { id: 'asc' }, take }),
+  },
+  {
     model: 'FeedbackSubmission',
     exportKey: 'feedbackSubmissions',
     erase: async (tx, userId) => (await tx.feedbackSubmission.deleteMany({ where: { userId } })).count,

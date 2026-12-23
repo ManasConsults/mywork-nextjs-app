@@ -36,8 +36,13 @@ const TYPE_META = {
 
 type CategoryType = keyof typeof TYPE_META;
 
+const COVERED_BY_SHORT: Record<string, string> = {
+  WFH_FIXED_RATE: 'WFH rate',
+  CAR_CENTS_PER_KM: 'Car rate',
+};
+
 interface CategoriesPageProps {
-  searchParams: Promise<{ add?: string }>;
+  searchParams: Promise<{ add?: string; edit?: string }>;
 }
 
 export default async function CategoriesPage({
@@ -49,12 +54,13 @@ export default async function CategoriesPage({
 
   await seedDefaultCategories(userId, employmentType as 'EMPLOYED' | 'SOLE_TRADER' | 'BOTH');
 
-  const [allCategories, { add }] = await Promise.all([
+  const [allCategories, { add, edit }] = await Promise.all([
     getCategories(userId) as Promise<CategoryWithChildren[]>,
     searchParams,
   ]);
 
   const showAddForm = add === '1';
+  const editing = edit ? allCategories.find((c) => c.id === edit) : undefined;
 
   const grouped: Record<CategoryType, CategoryWithChildren[]> = {
     PERSONAL: [],
@@ -77,7 +83,7 @@ export default async function CategoriesPage({
     <div className="mx-auto max-w-3xl">
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {!showAddForm && (
+        {!showAddForm && !editing && (
           <Link
             href="/finance/categories?add=1"
             className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
@@ -102,6 +108,18 @@ export default async function CategoriesPage({
             </Link>
           </div>
           <CategoryForm employmentType={employmentType} />
+        </div>
+      )}
+
+      {editing && (
+        <div className="mb-8 rounded-xl border border-border bg-card p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-foreground">Edit {editing.name}</h2>
+            <Link href="/finance/categories" className="text-sm text-muted-foreground hover:text-foreground">
+              Cancel
+            </Link>
+          </div>
+          <CategoryForm key={editing.id} category={editing} employmentType={employmentType} />
         </div>
       )}
 
@@ -169,10 +187,29 @@ export default async function CategoriesPage({
                                 : 'subcategories'}
                             </p>
                           )}
+                          {type !== 'PERSONAL' && (cat.businessUsePct < 100 || cat.coveredBy) && (
+                            <p className="text-xs text-muted-foreground">
+                              {[
+                                cat.businessUsePct < 100 ? `${cat.businessUsePct}% deductible` : null,
+                                cat.coveredBy ? COVERED_BY_SHORT[cat.coveredBy] : null,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                          )}
                         </div>
                       </div>
 
-                      <DeleteCategoryButton id={cat.id} name={cat.name} />
+                      <div className="flex shrink-0 items-center gap-2">
+                        <Link
+                          href={`/finance/categories?edit=${cat.id}`}
+                          className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground sm:min-h-8"
+                          aria-label={`Edit ${cat.name}`}
+                        >
+                          Edit
+                        </Link>
+                        <DeleteCategoryButton id={cat.id} name={cat.name} />
+                      </div>
                     </li>
                   ))}
                 </ul>

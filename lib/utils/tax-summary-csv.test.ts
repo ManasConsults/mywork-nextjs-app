@@ -11,6 +11,10 @@ const base: TaxTransaction = {
   reference: 'INV-001',
   accountName: 'Everyday',
   amount: 123456,
+  gstAmount: 0,
+  businessUsePct: 100,
+  claimable: 123456,
+  excludedBy: null,
 };
 
 function lines(csv: string): string[] {
@@ -22,19 +26,32 @@ describe('buildTaxSummaryCsv', () => {
     const csv = buildTaxSummaryCsv([], 'AUD');
     expect(csv.startsWith('﻿')).toBe(true);
     expect(lines(csv)).toEqual([
-      'Date,Type,Category,Category Type,Description,Reference,Account,Amount (AUD)',
+      'Date,Type,Category,Category Type,Description,Reference,Account,Amount (AUD),GST (AUD),Business Use %,Claimable (AUD),Note',
     ]);
   });
 
   it('writes one row per transaction with ISO dates and plain decimal amounts', () => {
     const csv = buildTaxSummaryCsv(
-      [base, { ...base, id: 'tx-2', type: 'EXPENSE', categoryType: 'WORK_RELATED', categoryName: 'Travel', reference: null, amount: 1500 }],
+      [
+        base,
+        { ...base, id: 'tx-2', type: 'EXPENSE', categoryType: 'WORK_RELATED', categoryName: 'Travel', reference: null, amount: 1500, businessUsePct: 60, claimable: 900 },
+        { ...base, id: 'tx-3', type: 'EXPENSE', categoryName: 'Software', reference: null, amount: 1100, gstAmount: 100, claimable: 1000 },
+      ],
       'AUD',
     );
     expect(lines(csv).slice(1)).toEqual([
-      '2025-08-05,Income,Consulting,Business,Client A,INV-001,Everyday,1234.56',
-      '2025-08-05,Expense,Travel,Work Related,Client A,,Everyday,15.00',
+      '2025-08-05,Income,Consulting,Business,Client A,INV-001,Everyday,1234.56,0.00,100,1234.56,',
+      '2025-08-05,Expense,Travel,Work Related,Client A,,Everyday,15.00,0.00,60,9.00,',
+      '2025-08-05,Expense,Software,Business,Client A,,Everyday,11.00,1.00,100,10.00,',
     ]);
+  });
+
+  it('notes rows excluded because a rate-based claim covers them', () => {
+    const csv = buildTaxSummaryCsv(
+      [{ ...base, type: 'EXPENSE', categoryName: 'Internet', claimable: 0, excludedBy: 'WFH_FIXED_RATE' }],
+      'AUD',
+    );
+    expect(lines(csv)[1]).toMatch(/,0\.00,Covered by WFH fixed rate$/);
   });
 
   it('quotes cells containing commas, quotes or newlines', () => {
@@ -51,6 +68,6 @@ describe('buildTaxSummaryCsv', () => {
 
   it('writes an empty cell for a missing description', () => {
     const csv = buildTaxSummaryCsv([{ ...base, description: null }], 'AUD');
-    expect(lines(csv)[1]).toBe('2025-08-05,Income,Consulting,Business,,INV-001,Everyday,1234.56');
+    expect(lines(csv)[1]).toBe('2025-08-05,Income,Consulting,Business,,INV-001,Everyday,1234.56,0.00,100,1234.56,');
   });
 });

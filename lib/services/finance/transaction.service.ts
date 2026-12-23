@@ -190,6 +190,7 @@ export async function generateDueRecurrences(userId: string): Promise<void> {
             categoryId: template.categoryId,
             type: template.type,
             amount: template.amount,
+            gstAmount: template.gstAmount,
             date: new Date(nextDate),
             description: template.description,
             reference: template.reference,

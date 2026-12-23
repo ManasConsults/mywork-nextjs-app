@@ -179,7 +179,7 @@ describe('deleteUserAccount (SA constraints)', () => {
   it('matches the SA erasure order exactly', () => {
     expect(ACCOUNT_DATA_REGISTRY.map((e) => e.model)).toEqual([
       'InvoiceLineItem', 'Invoice', 'Transaction', 'WorkLog', 'TodoItem', 'Note', 'Achievement',
-      'Task', 'Client', 'Account', 'Category', 'FeedbackSubmission', 'PasswordResetToken',
+      'Task', 'Client', 'Account', 'Category', 'TaxYearSetting', 'Asset', 'FeedbackSubmission', 'PasswordResetToken',
     ]);
   });
 

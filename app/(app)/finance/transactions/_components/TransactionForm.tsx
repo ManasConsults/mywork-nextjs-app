@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Account, Category, Transaction } from '@prisma/client';
 
@@ -35,6 +35,7 @@ interface FieldErrors {
   type?: string[];
   accountId?: string[];
   amount?: string[];
+  gstAmount?: string[];
   date?: string[];
   categoryId?: string[];
   description?: string[];
@@ -50,6 +51,7 @@ interface TransactionFormProps {
   accounts: Account[];
   categories: Category[];
   employmentType: string;
+  gstRegistered: boolean;
 }
 
 function todayIso(): string {
@@ -61,6 +63,7 @@ export function TransactionForm({
   accounts,
   categories,
   employmentType,
+  gstRegistered,
 }: TransactionFormProps): React.JSX.Element {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -77,6 +80,17 @@ export function TransactionForm({
   const [categoryId, setCategoryId] = useState(transaction?.categoryId ?? '');
   const [transferToAccountId, setTransferToAccountId] = useState('');
   const [workContext, setWorkContext] = useState(transaction?.workContext ?? '');
+  const [gst, setGst] = useState(transaction?.gstAmount != null ? (transaction.gstAmount / 100).toFixed(2) : '');
+  const amountRef = useRef<HTMLInputElement>(null);
+
+  const selectedCategory = categories.find((c) => c.id === categoryId);
+  // GST credits only exist for a registered business's purchases
+  const showGst = gstRegistered && selectedType === 'EXPENSE' && selectedCategory?.type === 'BUSINESS';
+
+  function fillGstFromAmount(): void {
+    const amount = parseFloat(amountRef.current?.value ?? '');
+    if (!isNaN(amount) && amount > 0) setGst((amount / 11).toFixed(2));
+  }
 
   const showTransferDest = selectedType === 'TRANSFER_OUT';
   // TRANSFER_IN is only created as the paired half of a TRANSFER_OUT; offer it solely when editing one
@@ -94,11 +108,18 @@ export function TransactionForm({
       return;
     }
 
+    const gstDecimal = showGst && gst.trim() !== '' ? parseFloat(gst) : null;
+    if (gstDecimal !== null && (isNaN(gstDecimal) || gstDecimal < 0)) {
+      setFieldErrors({ gstAmount: ['GST must be zero or a positive number'] });
+      return;
+    }
+
     const raw = {
       type: selectedType,
       accountId,
       categoryId,
       amount: toMinorUnit(amountDecimal),
+      gstAmount: gstDecimal === null ? null : toMinorUnit(gstDecimal),
       date: fd.get('date') as string,
       description: (fd.get('description') as string).trim() || undefined,
       reference: (fd.get('reference') as string).trim() || undefined,
@@ -181,7 +202,7 @@ export function TransactionForm({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="amount">Amount <span className="text-red-500">*</span></Label>
-        <Input id="amount" name="amount" type="number" step="0.01" min="0.01" defaultValue={defaultAmountDecimal} placeholder="0.00" disabled={isPending} aria-invalid={!!fieldErrors.amount} />
+        <Input ref={amountRef} id="amount" name="amount" type="number" step="0.01" min="0.01" defaultValue={defaultAmountDecimal} placeholder="0.00" disabled={isPending} aria-invalid={!!fieldErrors.amount} />
         {fieldErrors.amount?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.amount[0]}</p>}
       </div>
 
@@ -235,6 +256,20 @@ export function TransactionForm({
         </Select>
         {fieldErrors.categoryId?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.categoryId[0]}</p>}
       </div>
+
+      {showGst && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="gstAmount">GST included (optional)</Label>
+          <div className="flex gap-2">
+            <Input id="gstAmount" name="gstAmount" type="number" step="0.01" min="0" inputMode="decimal" value={gst} onChange={(e) => setGst(e.target.value)} placeholder="0.00" disabled={isPending} aria-invalid={!!fieldErrors.gstAmount} aria-describedby="gstAmount-hint" />
+            <Button type="button" variant="outline" className="min-h-11 shrink-0 border border-border sm:min-h-9" onClick={fillGstFromAmount} disabled={isPending}>
+              1/11 of amount
+            </Button>
+          </div>
+          {fieldErrors.gstAmount?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.gstAmount[0]}</p>}
+          <p id="gstAmount-hint" className="text-xs text-muted-foreground">From the tax invoice. Leave blank for GST-free purchases.</p>
+        </div>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="description">Description (optional)</Label>
