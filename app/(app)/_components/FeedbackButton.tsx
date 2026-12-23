@@ -113,9 +113,9 @@ export function FeedbackButton(): React.JSX.Element {
   const descLen = form.description.length;
   const descCountCls =
     descLen > DESC_MAX
-      ? 'text-xs text-red-500 tabular-nums'
+      ? 'text-xs text-destructive tabular-nums'
       : descLen > DESC_WARN_THRESHOLD
-        ? 'text-xs text-amber-500 tabular-nums'
+        ? 'text-xs text-warning tabular-nums'
         : 'text-xs text-muted-foreground tabular-nums';
 
   return (
@@ -165,7 +165,7 @@ export function FeedbackButton(): React.JSX.Element {
               <h2 id="feedback-modal-title" className="text-base font-semibold text-foreground">
                 Give Feedback
               </h2>
-              <Button variant="ghost" size="icon" onClick={handleClose} aria-label="Close feedback form" className="h-11 w-11">
+              <Button variant="ghost" size="icon" onClick={handleClose} aria-label="Close feedback form" className="size-11">
                 <X size={16} aria-hidden="true" />
               </Button>
             </div>

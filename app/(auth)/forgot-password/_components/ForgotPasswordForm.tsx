@@ -89,7 +89,7 @@ export function ForgotPasswordForm(): React.JSX.Element {
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
+          className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {rootError}
         </div>
@@ -111,7 +111,7 @@ export function ForgotPasswordForm(): React.JSX.Element {
             placeholder="you@example.com"
           />
           {fieldErrors.email && (
-            <p id="email-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
+            <p id="email-error" role="alert" className="text-xs text-destructive">
               {fieldErrors.email}
             </p>
           )}

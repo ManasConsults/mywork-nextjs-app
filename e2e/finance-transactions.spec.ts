@@ -8,7 +8,7 @@ test.describe('Finance — Transactions', () => {
   });
 
   test('renders the Transactions page', async ({ page }) => {
-    // No <h1> on this page — assert the "New Transaction" link as the page anchor
+    // The shell h1 only echoes the route title — assert the "New Transaction" link as the page anchor
     await expect(page.getByRole('link', { name: /new transaction/i }).first()).toBeVisible();
   });
 

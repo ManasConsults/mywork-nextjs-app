@@ -54,7 +54,7 @@ export function AddTodoForm({ tasks }: { tasks: TaskOption[] }): React.JSX.Eleme
           maxLength={500}
           disabled={isPending}
         />
-        {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}
       </div>
 
       <Input

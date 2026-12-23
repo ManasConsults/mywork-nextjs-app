@@ -47,7 +47,7 @@ export function ChangePasswordForm(): React.JSX.Element {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {error && !Object.keys(fieldErrors).length && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -69,7 +69,7 @@ export function ChangePasswordForm(): React.JSX.Element {
           aria-invalid={!!fieldError('currentPassword')}
         />
         {fieldError('currentPassword') && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldError('currentPassword')}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldError('currentPassword')}</p>
         )}
       </div>
 
@@ -85,7 +85,7 @@ export function ChangePasswordForm(): React.JSX.Element {
           aria-invalid={!!fieldError('newPassword')}
         />
         {fieldError('newPassword') && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldError('newPassword')}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldError('newPassword')}</p>
         )}
       </div>
 
@@ -101,7 +101,7 @@ export function ChangePasswordForm(): React.JSX.Element {
           aria-invalid={!!fieldError('confirmPassword')}
         />
         {fieldError('confirmPassword') && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldError('confirmPassword')}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldError('confirmPassword')}</p>
         )}
       </div>
 

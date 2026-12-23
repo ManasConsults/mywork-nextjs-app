@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { notFound } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
@@ -27,9 +28,9 @@ const STATUS_LABELS: Record<string, string> = {
 const STATUS_BADGE_CLS: Record<string, string> = {
   DRAFT: 'bg-accent text-muted-foreground',
   SENT: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  OVERDUE: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-  PAID: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  CANCELLED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  OVERDUE: 'bg-warning/15 text-warning',
+  PAID: 'bg-success/15 text-success',
+  CANCELLED: 'bg-destructive/15 text-destructive',
 };
 
 function formatDate(date: Date | null | undefined): string {
@@ -87,9 +88,9 @@ export default async function InvoiceDetailPage({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-semibold text-foreground">
+              <h2 className="text-2xl font-semibold text-foreground">
                 {invoice.invoiceNumber}
-              </h1>
+              </h2>
               <span
                 className={[
                   'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
@@ -112,9 +113,9 @@ export default async function InvoiceDetailPage({
             <Link
               href={`/api/finance/invoices/${invoice.id}/pdf`}
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="size-4">
                 <path fillRule="evenodd" d="M4.5 2A1.5 1.5 0 003 3.5v13A1.5 1.5 0 004.5 18h11a1.5 1.5 0 001.5-1.5V7.621a1.5 1.5 0 00-.44-1.06l-4.12-4.122A1.5 1.5 0 0011.378 2H4.5zm4.75 6.75a.75.75 0 011.5 0v2.546l.943-1.048a.75.75 0 111.114 1.004l-2.25 2.5a.75.75 0 01-1.114 0l-2.25-2.5a.75.75 0 111.114-1.004l.943 1.048V8.75z" clipRule="evenodd" />
               </svg>
               Export PDF
@@ -225,8 +226,8 @@ export default async function InvoiceDetailPage({
 
       {/* Payment details */}
       {invoice.paymentAccount && (
-        <div className="rounded-xl border border-green-200 bg-green-50 p-6 dark:border-green-900/40 dark:bg-green-950/20">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-green-800 dark:text-green-400">
+        <div className="rounded-xl border border-success/30 bg-success/10 p-6">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-success">
             Payment Details
           </h2>
           <dl className="flex flex-col gap-1.5 text-sm">
@@ -265,7 +266,7 @@ export default async function InvoiceDetailPage({
               </div>
             )}
           </dl>
-          <p className="mt-4 text-xs text-green-700 dark:text-green-500">
+          <p className="mt-4 text-xs text-success">
             Please use <span className="font-semibold">{invoice.invoiceNumber}</span> as the payment reference.
           </p>
         </div>

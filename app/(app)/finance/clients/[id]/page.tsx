@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 
@@ -21,8 +22,8 @@ const INVOICE_STATUS_LABELS: Record<string, string> = {
 const INVOICE_STATUS_COLOURS: Record<string, string> = {
   DRAFT: 'bg-accent text-muted-foreground',
   SENT: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  PAID: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  CANCELLED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  PAID: 'bg-success/15 text-success',
+  CANCELLED: 'bg-destructive/15 text-destructive',
 };
 
 interface ClientDetailPageProps {
@@ -62,7 +63,7 @@ export default async function ClientDetailPage({
         <div className="flex items-center gap-2">
           <Link
             href={`/finance/clients/${client.id}/edit`}
-            className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/40"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             Edit
           </Link>

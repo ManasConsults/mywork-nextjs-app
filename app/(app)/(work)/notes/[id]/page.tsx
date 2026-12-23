@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { generateHTML } from '@tiptap/html';
 import StarterKit from '@tiptap/starter-kit';
 import { Table, TableRow, TableCell, TableHeader } from '@tiptap/extension-table';
@@ -78,7 +79,7 @@ export default async function NoteViewPage({
         </Link>
         <Link
           href="/notes/new"
-          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          className={buttonVariants()}
         >
           + New note
         </Link>
@@ -87,9 +88,9 @@ export default async function NoteViewPage({
       <div id="note-view-grid">
         {/* ── Left: note content ── */}
         <div className="min-w-0">
-          <h1 className="mb-3 text-3xl font-bold leading-tight text-foreground">
+          <h2 className="mb-3 text-3xl font-bold leading-tight text-foreground">
             {title}
-          </h1>
+          </h2>
 
           {/* Metadata row */}
           <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">

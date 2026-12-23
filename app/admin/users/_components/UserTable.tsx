@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Check, X, Ban, Trash2, Undo2 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { useConfirm } from '@/components/ui/use-confirm';
 import { Button } from '@/components/ui/button';
 import { computeDeletionDueAt, formatDeletionDate, toBrisbaneIsoDate } from '@/lib/legal/deletion';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -164,6 +165,7 @@ export function UserTable({
   users: UserRow[];
   currentUserId: string;
 }): React.JSX.Element {
+  const [confirm, confirmDialog] = useConfirm();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [filter, setFilter] = useState<Filter>('all');
@@ -225,12 +227,12 @@ export function UserTable({
     });
   }
 
-  function deleteUser(userId: string, name: string | null, deletionPending: boolean): void {
+  async function deleteUser(userId: string, name: string | null, deletionPending: boolean): Promise<void> {
     const label = name ?? 'this user';
-    const prompt = deletionPending
-      ? `Permanently delete ${label}? Their grace period has ended and all their data will be erased. This action cannot be undone.`
-      : `Delete ${label}? This action cannot be undone.`;
-    if (!window.confirm(prompt)) return;
+    const description = deletionPending
+      ? 'Their grace period has ended and all their data will be erased. This action cannot be undone.'
+      : 'This action cannot be undone.';
+    if (!(await confirm({ title: deletionPending ? `Permanently delete ${label}?` : `Delete ${label}?`, description, confirmLabel: 'Delete', destructive: true }))) return;
     startTransition(async () => {
       const res = await deleteUserAction(userId);
       if (res.success) { clearError(userId); router.refresh(); }
@@ -274,264 +276,267 @@ export function UserTable({
   ];
 
   return (
-    <div className={cn('transition-opacity duration-150', isPending && 'opacity-70')}>
-      {/* Filter tabs */}
-      <div className="mb-4 flex flex-wrap gap-2">
-        {tabs.map(({ id, label }) => (
-          <button
-            key={id}
-            onClick={() => setFilter(id)}
-            className={cn(
-              'py-1.5 px-4 rounded-full border text-[13px] font-medium cursor-pointer transition-colors',
-              filter === id
-                ? 'bg-primary border-primary text-primary-foreground hover:bg-primary/90 hover:border-primary/70'
-                : 'bg-background border-border text-muted-foreground hover:bg-accent hover:text-foreground'
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* Mobile card list */}
-      <div className="flex flex-col gap-3 md:hidden">
-        {filtered.length === 0 && (
-          <p className="py-10 text-center text-sm text-muted-foreground">No users found.</p>
-        )}
-        {filtered.map((user) => {
-          const isSelf = user.id === currentUserId;
-          const status = userStatus(user);
-          const locked = isSelf || isPending || isDeletionStatus(status);
-          return (
-            <div
-              key={user.id}
-              className={cn('rounded-xl border border-border bg-card p-4', ROW_BG_CLS[status])}
+    <>
+      {confirmDialog}
+      <div className={cn('transition-opacity duration-150', isPending && 'opacity-70')}>
+        {/* Filter tabs */}
+        <div className="mb-4 flex flex-wrap gap-2">
+          {tabs.map(({ id, label }) => (
+            <button
+              key={id}
+              onClick={() => setFilter(id)}
+              className={cn(
+                'py-1.5 px-4 rounded-full border text-[13px] font-medium cursor-pointer transition-colors',
+                filter === id
+                  ? 'bg-primary border-primary text-primary-foreground hover:bg-primary/90 hover:border-primary/70'
+                  : 'bg-background border-border text-muted-foreground hover:bg-accent hover:text-foreground'
+              )}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">
-                    {user.name ?? '—'}
-                    {isSelf && <span className="ml-1.5 text-xs text-muted-foreground">(you)</span>}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', STATUS_BADGE_CLS[status])}>
-                    {STATUS_LABEL[status]}
-                  </span>
-                  {dueDateLabel(user) && (
-                    <span className={cn('text-xs', status === 'DELETION_DUE' ? 'font-medium text-destructive' : 'text-muted-foreground')}>
-                      {dueDateLabel(user)}
-                    </span>
-                  )}
-                </div>
-              </div>
+              {label}
+            </button>
+          ))}
+        </div>
 
-              <div className="mt-3 flex items-center gap-4">
-                <Select
-                  value={user.role}
-                  disabled={locked}
-                  onValueChange={(v) => changeRole(user.id, v as Role)}
-                >
-                  <SelectTrigger className="h-7 w-28 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-                <span className="text-xs text-muted-foreground">
-                  {new Date(user.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-                </span>
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <input
-                    type="checkbox"
-                    checked={user.moduleWork}
-                    disabled={locked}
-                    onChange={(e) => changeModules(user.id, e.target.checked, user.moduleFinance)}
-                    className="accent-primary"
-                  />
-                  Work
-                </label>
-                <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <input
-                    type="checkbox"
-                    checked={user.moduleFinance}
-                    disabled={locked}
-                    onChange={(e) => changeModules(user.id, user.moduleWork, e.target.checked)}
-                    className="accent-primary"
-                  />
-                  Finance
-                </label>
-                <Select
-                  value={user.employmentType}
-                  disabled={locked}
-                  onValueChange={(v) => changeEmploymentType(user.id, v)}
-                >
-                  <SelectTrigger className="h-7 w-32 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="EMPLOYED">Employee</SelectItem>
-                    <SelectItem value="SOLE_TRADER">Sole Trader</SelectItem>
-                    <SelectItem value="BOTH">Both</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {errors[user.id] && (
-                <p className="mt-2 text-xs text-destructive">{errors[user.id]}</p>
-              )}
-
-              {!isSelf && (
-                <div className="mt-3 border-t border-border/60 pt-3">
-                  <ActionButtons
-                    user={user}
-                    status={status}
-                    size="sm"
-                    isPending={isPending}
-                    onToggleActive={toggleActive}
-                    onReject={rejectUser}
-                    onDelete={deleteUser}
-                    onCancelDeletion={cancelDeletion}
-                  />
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Desktop table */}
-      <div className="max-md:hidden overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="bg-muted/50 border-b border-border">
-              <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">User</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Role</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Modules</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Employment</th>
-              <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Status</th>
-              <th className="px-3 py-2.5 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 && (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-10 text-center text-sm text-muted-foreground"
-                >
-                  No users found.
-                </td>
-              </tr>
-            )}
-            {filtered.map((user, i) => {
-              const isSelf = user.id === currentUserId;
-              const status = userStatus(user);
-              const locked = isSelf || isPending || isDeletionStatus(status);
-              return (
-                <tr
-                  key={user.id}
-                  className={cn(
-                    ROW_BG_CLS[status],
-                    i < filtered.length - 1 && 'border-b border-border/60'
-                  )}
-                >
-                  {/* User info */}
-                  <td className="px-3 py-2.5">
-                    <div className="text-sm font-medium text-foreground">
+        {/* Mobile card list */}
+        <div className="flex flex-col gap-3 md:hidden">
+          {filtered.length === 0 && (
+            <p className="py-10 text-center text-sm text-muted-foreground">No users found.</p>
+          )}
+          {filtered.map((user) => {
+            const isSelf = user.id === currentUserId;
+            const status = userStatus(user);
+            const locked = isSelf || isPending || isDeletionStatus(status);
+            return (
+              <div
+                key={user.id}
+                className={cn('rounded-xl border border-border bg-card p-4', ROW_BG_CLS[status])}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">
                       {user.name ?? '—'}
-                      {isSelf && <span className="ml-1.5 text-[0.7rem] text-muted-foreground">(you)</span>}
-                    </div>
-                    <div className="text-xs text-muted-foreground">{user.email}</div>
-                    {errors[user.id] && <div className="mt-1 text-xs text-destructive">{errors[user.id]}</div>}
-                  </td>
-
-                  {/* Role */}
-                  <td className="px-3 py-2.5">
-                    <Select
-                      value={user.role}
-                      disabled={locked}
-                      onValueChange={(v) => changeRole(user.id, v as Role)}
-                    >
-                      <SelectTrigger className="h-7 w-28 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </td>
-
-                  {/* Modules */}
-                  <td className="px-3 py-2.5">
-                    <div className="flex items-center gap-3">
-                      <label className={cn('flex items-center gap-1 text-xs text-foreground', isSelf ? 'cursor-not-allowed' : 'cursor-pointer')}>
-                        <input type="checkbox" checked={user.moduleWork} disabled={locked} onChange={(e) => changeModules(user.id, e.target.checked, user.moduleFinance)} className="accent-primary" />
-                        Work
-                      </label>
-                      <label className={cn('flex items-center gap-1 text-xs text-foreground', isSelf ? 'cursor-not-allowed' : 'cursor-pointer')}>
-                        <input type="checkbox" checked={user.moduleFinance} disabled={locked} onChange={(e) => changeModules(user.id, user.moduleWork, e.target.checked)} className="accent-primary" />
-                        Finance
-                      </label>
-                    </div>
-                  </td>
-
-                  {/* Employment type */}
-                  <td className="px-3 py-2.5">
-                    <Select
-                      value={user.employmentType}
-                      disabled={locked}
-                      onValueChange={(v) => changeEmploymentType(user.id, v)}
-                    >
-                      <SelectTrigger className="h-7 w-32 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="EMPLOYED">Employee</SelectItem>
-                        <SelectItem value="SOLE_TRADER">Sole Trader</SelectItem>
-                        <SelectItem value="BOTH">Both</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </td>
-
-                  {/* Status badge */}
-                  <td className="px-3 py-2.5">
-                    <span className={cn('inline-block rounded-full px-2.5 py-1 text-xs font-medium', STATUS_BADGE_CLS[status])}>
+                      {isSelf && <span className="ml-1.5 text-xs text-muted-foreground">(you)</span>}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', STATUS_BADGE_CLS[status])}>
                       {STATUS_LABEL[status]}
                     </span>
                     {dueDateLabel(user) && (
-                      <div className={cn('mt-1 text-xs', status === 'DELETION_DUE' ? 'font-medium text-destructive' : 'text-muted-foreground')}>
+                      <span className={cn('text-xs', status === 'DELETION_DUE' ? 'font-medium text-destructive' : 'text-muted-foreground')}>
                         {dueDateLabel(user)}
-                      </div>
+                      </span>
                     )}
-                  </td>
+                  </div>
+                </div>
 
-                  {/* Actions */}
-                  <td className="px-3 py-2.5 text-right">
-                    {!isSelf && (
-                      <ActionButtons
-                        user={user}
-                        status={status}
-                        size="md"
-                        isPending={isPending}
-                        onToggleActive={toggleActive}
-                        onReject={rejectUser}
-                        onDelete={deleteUser}
-                        onCancelDeletion={cancelDeletion}
-                      />
-                    )}
+                <div className="mt-3 flex items-center gap-4">
+                  <Select
+                    value={user.role}
+                    disabled={locked}
+                    onValueChange={(v) => changeRole(user.id, v as Role)}
+                  >
+                    <SelectTrigger className="h-7 w-28 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(user.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </span>
+                </div>
+
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={user.moduleWork}
+                      disabled={locked}
+                      onChange={(e) => changeModules(user.id, e.target.checked, user.moduleFinance)}
+                      className="accent-primary"
+                    />
+                    Work
+                  </label>
+                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={user.moduleFinance}
+                      disabled={locked}
+                      onChange={(e) => changeModules(user.id, user.moduleWork, e.target.checked)}
+                      className="accent-primary"
+                    />
+                    Finance
+                  </label>
+                  <Select
+                    value={user.employmentType}
+                    disabled={locked}
+                    onValueChange={(v) => changeEmploymentType(user.id, v)}
+                  >
+                    <SelectTrigger className="h-7 w-32 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="EMPLOYED">Employee</SelectItem>
+                      <SelectItem value="SOLE_TRADER">Sole Trader</SelectItem>
+                      <SelectItem value="BOTH">Both</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {errors[user.id] && (
+                  <p role="alert" className="mt-2 text-xs text-destructive">{errors[user.id]}</p>
+                )}
+
+                {!isSelf && (
+                  <div className="mt-3 border-t border-border/60 pt-3">
+                    <ActionButtons
+                      user={user}
+                      status={status}
+                      size="sm"
+                      isPending={isPending}
+                      onToggleActive={toggleActive}
+                      onReject={rejectUser}
+                      onDelete={deleteUser}
+                      onCancelDeletion={cancelDeletion}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop table */}
+        <div className="max-md:hidden overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="bg-muted/50 border-b border-border">
+                <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">User</th>
+                <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Role</th>
+                <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Modules</th>
+                <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Employment</th>
+                <th className="px-3 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Status</th>
+                <th className="px-3 py-2.5 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-4 py-10 text-center text-sm text-muted-foreground"
+                  >
+                    No users found.
                   </td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              )}
+              {filtered.map((user, i) => {
+                const isSelf = user.id === currentUserId;
+                const status = userStatus(user);
+                const locked = isSelf || isPending || isDeletionStatus(status);
+                return (
+                  <tr
+                    key={user.id}
+                    className={cn(
+                      ROW_BG_CLS[status],
+                      i < filtered.length - 1 && 'border-b border-border/60'
+                    )}
+                  >
+                    {/* User info */}
+                    <td className="px-3 py-2.5">
+                      <div className="text-sm font-medium text-foreground">
+                        {user.name ?? '—'}
+                        {isSelf && <span className="ml-1.5 text-[0.7rem] text-muted-foreground">(you)</span>}
+                      </div>
+                      <div className="text-xs text-muted-foreground">{user.email}</div>
+                      {errors[user.id] && <div className="mt-1 text-xs text-destructive">{errors[user.id]}</div>}
+                    </td>
+
+                    {/* Role */}
+                    <td className="px-3 py-2.5">
+                      <Select
+                        value={user.role}
+                        disabled={locked}
+                        onValueChange={(v) => changeRole(user.id, v as Role)}
+                      >
+                        <SelectTrigger className="h-7 w-28 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </td>
+
+                    {/* Modules */}
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-3">
+                        <label className={cn('flex items-center gap-1 text-xs text-foreground', isSelf ? 'cursor-not-allowed' : 'cursor-pointer')}>
+                          <input type="checkbox" checked={user.moduleWork} disabled={locked} onChange={(e) => changeModules(user.id, e.target.checked, user.moduleFinance)} className="accent-primary" />
+                          Work
+                        </label>
+                        <label className={cn('flex items-center gap-1 text-xs text-foreground', isSelf ? 'cursor-not-allowed' : 'cursor-pointer')}>
+                          <input type="checkbox" checked={user.moduleFinance} disabled={locked} onChange={(e) => changeModules(user.id, user.moduleWork, e.target.checked)} className="accent-primary" />
+                          Finance
+                        </label>
+                      </div>
+                    </td>
+
+                    {/* Employment type */}
+                    <td className="px-3 py-2.5">
+                      <Select
+                        value={user.employmentType}
+                        disabled={locked}
+                        onValueChange={(v) => changeEmploymentType(user.id, v)}
+                      >
+                        <SelectTrigger className="h-7 w-32 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="EMPLOYED">Employee</SelectItem>
+                          <SelectItem value="SOLE_TRADER">Sole Trader</SelectItem>
+                          <SelectItem value="BOTH">Both</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </td>
+
+                    {/* Status badge */}
+                    <td className="px-3 py-2.5">
+                      <span className={cn('inline-block rounded-full px-2.5 py-1 text-xs font-medium', STATUS_BADGE_CLS[status])}>
+                        {STATUS_LABEL[status]}
+                      </span>
+                      {dueDateLabel(user) && (
+                        <div className={cn('mt-1 text-xs', status === 'DELETION_DUE' ? 'font-medium text-destructive' : 'text-muted-foreground')}>
+                          {dueDateLabel(user)}
+                        </div>
+                      )}
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-3 py-2.5 text-right">
+                      {!isSelf && (
+                        <ActionButtons
+                          user={user}
+                          status={status}
+                          size="md"
+                          isPending={isPending}
+                          onToggleActive={toggleActive}
+                          onReject={rejectUser}
+                          onDelete={deleteUser}
+                          onCancelDeletion={cancelDeletion}
+                        />
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

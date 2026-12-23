@@ -101,19 +101,19 @@ export function AccountForm({ account }: AccountFormProps): React.JSX.Element {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {rootError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {rootError}
         </div>
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="name">Account name <span className="text-red-500">*</span></Label>
+        <Label htmlFor="name">Account name <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Input id="name" name="name" type="text" defaultValue={account?.name ?? ''} placeholder="e.g. Main Current Account" required disabled={isPending} aria-invalid={!!fieldErrors.name} />
-        {fieldErrors.name?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.name[0]}</p>}
+        {fieldErrors.name?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.name[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label>Account type <span className="text-red-500">*</span></Label>
+        <Label>Account type <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Select value={accountType} onValueChange={(v) => setAccountType(v as typeof accountType)} disabled={isPending}>
           <SelectTrigger aria-invalid={!!fieldErrors.type}>
             <SelectValue />
@@ -124,20 +124,20 @@ export function AccountForm({ account }: AccountFormProps): React.JSX.Element {
             ))}
           </SelectContent>
         </Select>
-        {fieldErrors.type?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.type[0]}</p>}
+        {fieldErrors.type?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.type[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="openingBalance">Opening balance</Label>
         <Input id="openingBalance" name="openingBalance" type="number" step="0.01" min="0" defaultValue={defaultBalance} placeholder="0.00" disabled={isPending} aria-invalid={!!fieldErrors.openingBalance} />
-        {fieldErrors.openingBalance?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.openingBalance[0]}</p>}
+        {fieldErrors.openingBalance?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.openingBalance[0]}</p>}
         <p className="text-xs text-muted-foreground">Enter the starting balance as a decimal, e.g. 1250.00</p>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="description">Description</Label>
         <Textarea id="description" name="description" defaultValue={account?.description ?? ''} rows={3} placeholder="Optional description" disabled={isPending} aria-invalid={!!fieldErrors.description} />
-        {fieldErrors.description?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.description[0]}</p>}
+        {fieldErrors.description?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.description[0]}</p>}
       </div>
 
       <div className="rounded-lg border border-border bg-muted/50 p-4">

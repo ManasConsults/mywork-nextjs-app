@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { MessageSquarePlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Suspense } from 'react';
 
+import { cn } from '@/lib/utils';
 import { getFeedbackSubmissionsByUser } from '@/lib/services/feedback.service';
 import type { FeedbackType, FeedbackStatus } from '@prisma/client';
 import { DeleteFeedbackButton } from './DeleteFeedbackButton';
@@ -18,7 +19,7 @@ function formatDate(date: Date): string {
 function TypeBadge({ type }: { type: string }): React.JSX.Element {
   if (type === 'BUG') {
     return (
-      <span className="inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-900/30 dark:text-red-400">
+      <span className="inline-flex items-center rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
         Bug
       </span>
     );
@@ -33,7 +34,7 @@ function TypeBadge({ type }: { type: string }): React.JSX.Element {
 function StatusBadge({ status }: { status: string }): React.JSX.Element {
   if (status === 'IN_REVIEW') {
     return (
-      <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+      <span className="inline-flex items-center rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
         In Review
       </span>
     );
@@ -159,7 +160,10 @@ export async function FeedbackListServer({
               href={pageHref(page - 1)}
               aria-label="Previous page"
               aria-disabled={page <= 1}
-              className={`inline-flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${page <= 1 ? 'pointer-events-none opacity-40' : ''}`}
+              className={cn(
+                'inline-flex size-11 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:size-8',
+                page <= 1 && 'pointer-events-none opacity-40',
+              )}
             >
               <ChevronLeft size={14} />
             </Link>
@@ -167,7 +171,10 @@ export async function FeedbackListServer({
               href={pageHref(page + 1)}
               aria-label="Next page"
               aria-disabled={page >= totalPages}
-              className={`inline-flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${page >= totalPages ? 'pointer-events-none opacity-40' : ''}`}
+              className={cn(
+                'inline-flex size-11 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:size-8',
+                page >= totalPages && 'pointer-events-none opacity-40',
+              )}
             >
               <ChevronRight size={14} />
             </Link>

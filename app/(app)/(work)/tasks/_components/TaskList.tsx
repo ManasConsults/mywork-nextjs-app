@@ -6,15 +6,15 @@ import type { TaskListItem } from '@/lib/services/task.service';
 const STATUS_BADGE: Record<string, string> = {
   BACKLOG: 'bg-muted text-foreground',
   IN_PROGRESS: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-  BLOCKED: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-  DONE: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
+  BLOCKED: 'bg-warning/15 text-warning',
+  DONE: 'bg-success/15 text-success',
 };
 
 const PRIORITY_BADGE: Record<string, string> = {
   LOW: 'bg-muted text-muted-foreground',
-  MEDIUM: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+  MEDIUM: 'bg-warning/15 text-warning',
   HIGH: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
-  CRITICAL: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  CRITICAL: 'bg-destructive/15 text-destructive',
 };
 
 const STATUS_LABELS: Record<string, string> = {

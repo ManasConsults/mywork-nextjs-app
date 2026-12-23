@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 
@@ -145,7 +146,7 @@ export default async function AccountDetailPage({
             </p>
             <Link
               href="/finance/transactions/new"
-              className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+              className={buttonVariants({ className: 'mt-3' })}
             >
               Add transaction
             </Link>

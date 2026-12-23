@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { Suspense } from 'react';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
@@ -40,8 +41,8 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_BADGE_CLS: Record<string, string> = {
-  INCOME: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
-  EXPENSE: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
+  INCOME: 'bg-success/15 text-success',
+  EXPENSE: 'bg-destructive/15 text-destructive',
   TRANSFER_OUT: 'bg-accent text-muted-foreground',
   TRANSFER_IN: 'bg-accent text-muted-foreground',
 };
@@ -92,7 +93,7 @@ export default async function TransactionsPage({
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/finance/transactions/new"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          className={buttonVariants()}
         >
           New Transaction
         </Link>
@@ -177,12 +178,12 @@ export default async function TransactionsPage({
                           )}
                         </span>
                         {tx.isRecurring && tx.recurFrequency && (
-                          <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                          <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                             ↻ {FREQ_LABELS[tx.recurFrequency] ?? tx.recurFrequency}
                           </span>
                         )}
                         {!tx.isRecurring && tx.recurringId && (
-                          <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-foreground">
+                          <span className="inline-flex items-center rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-foreground">
                             Series
                           </span>
                         )}
@@ -204,7 +205,7 @@ export default async function TransactionsPage({
                           {tx.category.name}
                         </span>
                         <span
-                          className={cn('inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold', badgeCls)}
+                          className={cn('inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-semibold', badgeCls)}
                         >
                           {TYPE_LABELS[tx.type] ?? tx.type}
                         </span>

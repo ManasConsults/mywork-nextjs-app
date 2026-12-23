@@ -38,7 +38,7 @@ export default async function HomePage({
             {isLoggedIn ? (
               <Link
                 href="/dashboard"
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-150 active:scale-[0.97]"
+                className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-150 active:scale-[0.97]"
               >
                 Go to dashboard
               </Link>
@@ -46,13 +46,13 @@ export default async function HomePage({
               <>
                 <Link
                   href="/login"
-                  className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-all duration-150 active:scale-[0.97]"
+                  className="inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-all duration-150 active:scale-[0.97]"
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-150 active:scale-[0.97]"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-all duration-150 active:scale-[0.97]"
                 >
                   Get started
                 </Link>
@@ -162,7 +162,7 @@ export default async function HomePage({
                     {s.step}
                   </div>
                   {i < steps.length - 1 && (
-                    <div className="mt-2 w-px flex-1 bg-primary/15" style={{ minHeight: '2rem' }} />
+                    <div className="mt-2 min-h-8 w-px flex-1 bg-primary/15" />
                   )}
                 </div>
                 <div className="pb-2 pt-1">

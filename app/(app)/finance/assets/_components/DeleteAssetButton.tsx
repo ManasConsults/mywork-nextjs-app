@@ -4,15 +4,17 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { deleteAssetAction } from '@/lib/actions/finance/asset';
+import { useConfirm } from '@/components/ui/use-confirm';
 import { Button } from '@/components/ui/button';
 
 export function DeleteAssetButton({ id, name }: { id: string; name: string }): React.JSX.Element {
+  const [confirm, confirmDialog] = useConfirm();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  function handleDelete(): void {
-    if (!window.confirm(`Delete "${name}"? Its depreciation will no longer appear in any tax summary.`)) return;
+  async function handleDelete(): Promise<void> {
+    if (!(await confirm({ title: `Delete "${name}"?`, description: 'Its depreciation will no longer appear in any tax summary.', confirmLabel: 'Delete', destructive: true }))) return;
     setError(null);
     startTransition(async () => {
       const result = await deleteAssetAction(id);
@@ -25,19 +27,22 @@ export function DeleteAssetButton({ id, name }: { id: string; name: string }): R
   }
 
   return (
-    <div>
-      {error && <p className="mb-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={handleDelete}
-        disabled={isPending}
-        aria-label={`Delete ${name}`}
-        className="min-h-11 border border-border hover:border-red-300 hover:bg-red-50 hover:text-red-700 sm:min-h-8 dark:hover:border-red-700 dark:hover:bg-red-900/20 dark:hover:text-red-400"
-      >
-        {isPending ? 'Deleting…' : 'Delete'}
-      </Button>
-    </div>
+    <>
+      {confirmDialog}
+      <div>
+        {error && <p role="alert" className="mb-1 text-xs text-destructive">{error}</p>}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleDelete}
+          disabled={isPending}
+          aria-label={`Delete ${name}`}
+          className="min-h-11 border border-border hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive sm:min-h-8"
+        >
+          {isPending ? 'Deleting…' : 'Delete'}
+        </Button>
+      </div>
+    </>
   );
 }

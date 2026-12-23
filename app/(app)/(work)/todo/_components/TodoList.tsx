@@ -231,14 +231,13 @@ export function TodoList({ todos, tasks }: TodoListProps): React.JSX.Element {
                     )}
                     {todo.dueDate && (
                       <span
-                        className="rounded-full px-2 py-0.5 text-xs font-medium"
-                        style={
-                          status === 'overdue' ? { backgroundColor: '#fecaca', color: '#dc2626' } :
-                          status === 'today' ? { backgroundColor: '#fef08a', color: '#854d0e' } :
-                          status === 'upcoming' ? { backgroundColor: '#ccfbf1', color: '#0f766e' } :
-                          status === 'done' ? { backgroundColor: '#f4f4f5', color: '#a1a1aa' } :
-                          {}
-                        }
+                        className={cn(
+                          'rounded-full px-2 py-0.5 text-xs font-medium',
+                          status === 'overdue' && 'bg-destructive/10 text-destructive',
+                          status === 'today' && 'bg-warning/15 text-warning',
+                          status === 'upcoming' && 'bg-primary/10 text-primary',
+                          status === 'done' && 'bg-muted text-muted-foreground',
+                        )}
                       >
                         {status === 'overdue' && 'Overdue · '}
                         {status === 'today' && 'Due today · '}

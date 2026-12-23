@@ -33,13 +33,13 @@ export function DeleteTransactionButton({ id }: DeleteTransactionButtonProps): R
         <Button size="sm" variant="ghost" onClick={() => { setConfirming(false); setError(null); }} disabled={isPending}>
           Cancel
         </Button>
-        {error && <span className="text-xs text-red-500">{error}</span>}
+        {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
       </span>
     );
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={() => setConfirming(true)} className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
+    <Button variant="ghost" size="sm" onClick={() => setConfirming(true)} className="text-destructive hover:text-destructive">
       Delete
     </Button>
   );

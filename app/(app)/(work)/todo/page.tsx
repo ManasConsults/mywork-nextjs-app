@@ -21,7 +21,7 @@ function TodoListSkeleton(): React.JSX.Element {
     <div className="divide-y divide-border/60 rounded-lg border border-border bg-card">
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 px-4 py-3">
-          <Skeleton className="h-5 w-5 shrink-0 rounded-full bg-muted" />
+          <Skeleton className="size-5 shrink-0 rounded-full bg-muted" />
           <div className="flex-1 flex flex-col gap-1.5">
             <Skeleton className="h-4 w-2/3 rounded bg-muted" />
             <Skeleton className="h-3 w-1/4 rounded bg-muted" />
@@ -56,13 +56,13 @@ export default async function TodoPage({ searchParams }: TodoPageProps): Promise
         {/* Legend */}
         <div className="hidden items-center gap-3 sm:flex">
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#0d9488', flexShrink: 0 }} />Upcoming
+            <span aria-hidden="true" className="inline-block size-2.5 shrink-0 rounded-full bg-primary" />Upcoming
           </span>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#eab308', flexShrink: 0 }} />Due today
+            <span aria-hidden="true" className="inline-block size-2.5 shrink-0 rounded-full bg-warning" />Due today
           </span>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#ef4444', flexShrink: 0 }} />Overdue
+            <span aria-hidden="true" className="inline-block size-2.5 shrink-0 rounded-full bg-destructive" />Overdue
           </span>
         </div>
       </div>

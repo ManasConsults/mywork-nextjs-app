@@ -72,7 +72,7 @@ export function EmploymentTypeForm({
           className={
             message.type === 'success'
               ? 'text-sm text-primary'
-              : 'text-sm text-red-600 dark:text-red-400'
+              : 'text-sm text-destructive'
           }
         >
           {message.text}
