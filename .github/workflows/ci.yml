@@ -49,6 +49,9 @@ jobs:
     # ubuntu-latest moved to 26.04, which Playwright 1.58 cannot install browsers on
     runs-on: ubuntu-24.04
     needs: quality
+    # A push to main is a merged PR whose e2e run already passed; repeating it only
+    # adds another writer to the shared e2e database before production deploys
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
     timeout-minutes: 25
     # Every run shares one database and the same fixed e2e.* users; global-teardown deletes
     # them, so overlapping runs (e.g. a develop PR and the main push) break each other's logins.
@@ -93,7 +96,8 @@ jobs:
   deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
-    needs: [test, e2e]
+    # Not e2e: it is skipped on main pushes, and a skipped dependency would skip this job too
+    needs: [test]
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4

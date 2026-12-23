@@ -102,7 +102,7 @@ function SummaryCard({
       <p
         className={cn(
           'mt-1 text-2xl font-bold',
-          isExpense ? 'text-red-600 dark:text-red-400' : highlight ? 'text-primary' : 'text-foreground',
+          isExpense ? 'text-destructive' : highlight ? 'text-primary' : 'text-foreground',
         )}
       >
         {value}
@@ -111,7 +111,7 @@ function SummaryCard({
         <p
           className={cn(
             'mt-1 text-xs',
-            isPositiveChange ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400',
+            isPositiveChange ? 'text-success' : 'text-destructive',
           )}
         >
           {isPositiveChange ? '+' : ''}
@@ -135,7 +135,7 @@ function CategoryTypeBadge({ type }: { type: string }): React.JSX.Element {
   };
   return (
     <span
-      className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold', cls[type] ?? cls.PERSONAL)}
+      className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold', cls[type] ?? cls.PERSONAL)}
     >
       {labels[type] ?? type}
     </span>
@@ -225,23 +225,23 @@ async function ProfitAndLossReport({
               </thead>
               <tbody className="divide-y divide-border/60">
                 {data.byCategory.map((row) => (
-                  <tr key={row.categoryId} className="hover:bg-accent/40/40">
+                  <tr key={row.categoryId} className="hover:bg-accent/40">
                     <td className="px-4 py-2.5 text-sm text-foreground">
                       {row.categoryName}
                     </td>
                     <td className="px-4 py-2.5 text-sm">
                       <CategoryTypeBadge type={row.categoryType} />
                     </td>
-                    <td className="px-4 py-2.5 text-right text-sm text-green-600 dark:text-green-400">
+                    <td className="px-4 py-2.5 text-right text-sm text-success">
                       {row.income > 0 ? fromMinorUnit(row.income, currency) : '—'}
                     </td>
-                    <td className="px-4 py-2.5 text-right text-sm text-red-600 dark:text-red-400">
+                    <td className="px-4 py-2.5 text-right text-sm text-destructive">
                       {row.expenses > 0 ? fromMinorUnit(row.expenses, currency) : '—'}
                     </td>
                     <td
                       className={cn(
                         'px-4 py-2.5 text-right text-sm font-medium',
-                        row.income - row.expenses >= 0 ? 'text-foreground' : 'text-red-600 dark:text-red-400',
+                        row.income - row.expenses >= 0 ? 'text-foreground' : 'text-destructive',
                       )}
                     >
                       {fromMinorUnit(row.income - row.expenses, currency)}
@@ -306,21 +306,21 @@ async function CashFlowReport({
               {data.months.map((m) => (
                 <tr
                   key={`${m.year}-${m.month}`}
-                  className="hover:bg-accent/40/40"
+                  className="hover:bg-accent/40"
                 >
                   <td className="px-4 py-2.5 text-sm text-foreground">
                     {formatMonthLabel(m.year, m.month)}
                   </td>
-                  <td className="px-4 py-2.5 text-right text-sm text-green-600 dark:text-green-400">
+                  <td className="px-4 py-2.5 text-right text-sm text-success">
                     {m.income > 0 ? fromMinorUnit(m.income, currency) : '—'}
                   </td>
-                  <td className="px-4 py-2.5 text-right text-sm text-red-600 dark:text-red-400">
+                  <td className="px-4 py-2.5 text-right text-sm text-destructive">
                     {m.expenses > 0 ? fromMinorUnit(m.expenses, currency) : '—'}
                   </td>
                   <td
                     className={cn(
                       'px-4 py-2.5 text-right text-sm font-semibold',
-                      m.net >= 0 ? 'text-primary' : 'text-red-600 dark:text-red-400',
+                      m.net >= 0 ? 'text-primary' : 'text-destructive',
                     )}
                   >
                     {fromMinorUnit(m.net, currency)}
@@ -461,8 +461,8 @@ async function TaxSummaryReport({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800/60 dark:bg-amber-900/20">
-        <p className="text-sm text-amber-800 dark:text-amber-300">
+      <div className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3">
+        <p className="text-sm text-warning">
           <strong>Disclaimer:</strong> This report is for reference only and does not constitute
           financial or tax advice. Please consult a qualified accountant or tax adviser before
           filing your tax return.
@@ -709,7 +709,7 @@ async function UnbilledHoursReport({
               </thead>
               <tbody className="divide-y divide-border/60">
                 {client.entries.map((entry) => (
-                  <tr key={entry.workLogId} className="hover:bg-accent/40/40">
+                  <tr key={entry.workLogId} className="hover:bg-accent/40">
                     <td className="whitespace-nowrap px-4 py-2.5 text-sm text-muted-foreground">
                       {new Date(entry.date).toLocaleDateString('en-GB', {
                         day: '2-digit',

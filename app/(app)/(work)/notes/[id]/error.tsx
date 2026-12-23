@@ -14,8 +14,8 @@ export default function NoteDetailError({ error, reset }: ErrorProps): React.JSX
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-3xl rounded-md bg-red-50 px-4 py-8 text-center dark:bg-red-900/20">
-      <p className="text-sm text-red-700 dark:text-red-400">Failed to load note.</p>
+    <div className="mx-auto max-w-3xl rounded-md bg-destructive/10 px-4 py-8 text-center">
+      <p className="text-sm text-destructive">Failed to load note.</p>
       <button
         onClick={reset}
         className="mt-3 text-sm font-medium text-primary underline"

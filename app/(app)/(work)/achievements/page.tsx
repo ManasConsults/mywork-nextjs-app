@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 
@@ -74,7 +75,7 @@ export default async function AchievementsPage({ searchParams }: AchievementsPag
           <FiscalYearSettings currentMonth={fiscalYearStartMonth} />
           <Link
             href="/achievements/new"
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className={buttonVariants()}
           >
             + New achievement
           </Link>

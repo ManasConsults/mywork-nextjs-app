@@ -106,7 +106,7 @@ export function WorkLogForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {rootError && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {rootError}
         </div>
       )}
@@ -127,7 +127,7 @@ export function WorkLogForm({
             </SelectContent>
           </Select>
           {fieldErrors.taskId?.[0] && (
-            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.taskId[0]}</p>
+            <p role="alert" className="text-xs text-destructive">{fieldErrors.taskId[0]}</p>
           )}
         </div>
       )}
@@ -144,7 +144,7 @@ export function WorkLogForm({
             disabled={isPending}
           />
           {fieldErrors.date?.[0] && (
-            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.date[0]}</p>
+            <p role="alert" className="text-xs text-destructive">{fieldErrors.date[0]}</p>
           )}
         </div>
 
@@ -163,7 +163,7 @@ export function WorkLogForm({
             disabled={isPending}
           />
           {fieldErrors.timeSpent?.[0] && (
-            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.timeSpent[0]}</p>
+            <p role="alert" className="text-xs text-destructive">{fieldErrors.timeSpent[0]}</p>
           )}
         </div>
       </div>
@@ -180,7 +180,7 @@ export function WorkLogForm({
           disabled={isPending}
         />
         {fieldErrors.description?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.description[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.description[0]}</p>
         )}
       </div>
 
@@ -195,7 +195,7 @@ export function WorkLogForm({
           disabled={isPending}
         />
         {fieldErrors.outcome?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.outcome[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.outcome[0]}</p>
         )}
       </div>
 

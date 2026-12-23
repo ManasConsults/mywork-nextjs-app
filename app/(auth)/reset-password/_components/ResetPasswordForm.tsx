@@ -106,7 +106,7 @@ export function ResetPasswordForm(): React.JSX.Element {
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
+          className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {rootError}
           {rootError.toLowerCase().includes('expired') || rootError.toLowerCase().includes('invalid') ? (
@@ -137,7 +137,7 @@ export function ResetPasswordForm(): React.JSX.Element {
               placeholder="••••••••"
             />
             {fieldErrors.password && (
-              <p id="password-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
+              <p id="password-error" role="alert" className="text-xs text-destructive">
                 {fieldErrors.password}
               </p>
             )}
@@ -158,7 +158,7 @@ export function ResetPasswordForm(): React.JSX.Element {
               placeholder="••••••••"
             />
             {fieldErrors.confirmPassword && (
-              <p id="confirmPassword-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
+              <p id="confirmPassword-error" role="alert" className="text-xs text-destructive">
                 {fieldErrors.confirmPassword}
               </p>
             )}

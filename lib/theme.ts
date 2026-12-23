@@ -32,7 +32,10 @@ export function isThemeColor(value: unknown): value is ThemeColor {
 export function getThemeCSS(themeColor: string): string {
   const t = THEMES[isThemeColor(themeColor) ? themeColor : 'teal'];
   const { h, pC, sL, sC } = t;
-  const primary = `oklch(0.585 ${pC} ${h})`;
+  // Light mode carries white text on primary; dark mode carries dark text and primary-coloured
+  // text on near-black, so each mode needs its own lightness to clear WCAG AA in every theme
+  const primary = `oklch(0.51 ${pC} ${h})`;
+  const primaryDark = `oklch(0.62 ${pC} ${h})`;
 
   return `
 :root {
@@ -47,14 +50,17 @@ export function getThemeCSS(themeColor: string): string {
   --sidebar: oklch(${sL} ${sC} ${h});
 }
 .dark {
-  --primary: ${primary};
-  --ring: ${primary};
+  --primary: ${primaryDark};
+  --ring: ${primaryDark};
   --background: oklch(0.082 0.008 ${h});
   --card: oklch(0.130 0.010 ${h});
   --popover: oklch(0.155 0.012 ${h});
   --secondary: oklch(0.200 0.012 ${h});
   --muted: oklch(0.200 0.012 ${h});
   --accent: oklch(0.210 0.012 ${h});
+  /* Must be restated: the :root block above is injected after globals.css and would otherwise win */
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
   --sidebar: oklch(0.18 0.06 ${h});
 }`.trim();
 }

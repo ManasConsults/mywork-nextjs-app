@@ -94,7 +94,7 @@ export function TaskForm({ task, returnTo = '/tasks' }: TaskFormProps): React.JS
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {rootError && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {rootError}
         </div>
       )}
@@ -110,7 +110,7 @@ export function TaskForm({ task, returnTo = '/tasks' }: TaskFormProps): React.JS
           disabled={isPending}
         />
         {fieldErrors.title?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.title[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.title[0]}</p>
         )}
       </div>
 
@@ -126,7 +126,7 @@ export function TaskForm({ task, returnTo = '/tasks' }: TaskFormProps): React.JS
           disabled={isPending}
         />
         {fieldErrors.description?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.description[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.description[0]}</p>
         )}
       </div>
 
@@ -146,7 +146,7 @@ export function TaskForm({ task, returnTo = '/tasks' }: TaskFormProps): React.JS
             </SelectContent>
           </Select>
           {fieldErrors.status?.[0] && (
-            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.status[0]}</p>
+            <p role="alert" className="text-xs text-destructive">{fieldErrors.status[0]}</p>
           )}
         </div>
 
@@ -165,7 +165,7 @@ export function TaskForm({ task, returnTo = '/tasks' }: TaskFormProps): React.JS
             </SelectContent>
           </Select>
           {fieldErrors.priority?.[0] && (
-            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.priority[0]}</p>
+            <p role="alert" className="text-xs text-destructive">{fieldErrors.priority[0]}</p>
           )}
         </div>
       </div>
@@ -181,7 +181,7 @@ export function TaskForm({ task, returnTo = '/tasks' }: TaskFormProps): React.JS
           disabled={isPending}
         />
         {fieldErrors.dueDate?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.dueDate[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.dueDate[0]}</p>
         )}
       </div>
 
@@ -196,7 +196,7 @@ export function TaskForm({ task, returnTo = '/tasks' }: TaskFormProps): React.JS
           disabled={isPending}
         />
         {fieldErrors.tags?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.tags[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.tags[0]}</p>
         )}
       </div>
 

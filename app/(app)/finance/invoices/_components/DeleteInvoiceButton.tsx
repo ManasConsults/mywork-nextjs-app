@@ -43,7 +43,7 @@ export function DeleteInvoiceButton({
         <Button size="sm" variant="ghost" onClick={() => { setConfirming(false); setError(null); }} disabled={isPending}>
           Cancel
         </Button>
-        {error && <span className="text-xs text-red-500">{error}</span>}
+        {error && <span role="alert" className="text-xs text-destructive">{error}</span>}
       </span>
     );
   }
@@ -53,7 +53,7 @@ export function DeleteInvoiceButton({
       variant="outline"
       size="sm"
       onClick={() => setConfirming(true)}
-      className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-800/60 dark:text-red-400 dark:hover:bg-red-900/20"
+      className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
     >
       Delete
     </Button>

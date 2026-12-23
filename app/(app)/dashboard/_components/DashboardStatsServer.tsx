@@ -17,7 +17,7 @@ const ACCENT: Record<Accent, { ring: string; iconBg: string; icon: string; value
   blue:    { ring: 'border-blue-100 dark:border-blue-900/40',   iconBg: 'bg-blue-50 dark:bg-blue-950/50',    icon: 'text-blue-500',    value: 'text-blue-600 dark:text-blue-400' },
   teal:    { ring: 'border-teal-100 dark:border-teal-900/40',   iconBg: 'bg-teal-50 dark:bg-teal-950/50',    icon: 'text-teal-500',    value: 'text-teal-600 dark:text-teal-400' },
   amber:   { ring: 'border-amber-100 dark:border-amber-900/40', iconBg: 'bg-amber-50 dark:bg-amber-950/50',  icon: 'text-amber-500',   value: 'text-amber-600 dark:text-amber-400' },
-  red:     { ring: 'border-red-100 dark:border-red-900/40',     iconBg: 'bg-red-50 dark:bg-red-950/50',      icon: 'text-red-500',     value: 'text-red-600 dark:text-red-400' },
+  red:     { ring: 'border-destructive/30',     iconBg: 'bg-destructive/10',      icon: 'text-destructive',     value: 'text-destructive' },
   purple:  { ring: 'border-purple-100 dark:border-purple-900/40', iconBg: 'bg-purple-50 dark:bg-purple-950/50', icon: 'text-purple-500', value: 'text-purple-600 dark:text-purple-400' },
   emerald: { ring: 'border-emerald-100 dark:border-emerald-900/40', iconBg: 'bg-emerald-50 dark:bg-emerald-950/50', icon: 'text-emerald-500', value: 'text-emerald-600 dark:text-emerald-400' },
 };

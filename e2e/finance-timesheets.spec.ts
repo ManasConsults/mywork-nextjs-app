@@ -8,7 +8,7 @@ test.describe('Finance — Timesheets', () => {
   });
 
   test('renders the Timesheets page', async ({ page }) => {
-    // No <h1> on this page — billing status filter is always rendered
+    // The shell h1 only echoes the route title — billing status filter is always rendered
     await expect(page.getByRole('combobox', { name: 'Filter by billing status' })).toBeVisible();
   });
 

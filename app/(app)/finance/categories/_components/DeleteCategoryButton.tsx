@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { deleteCategoryAction } from '@/lib/actions/finance/category';
+import { useConfirm } from '@/components/ui/use-confirm';
 import { Button } from '@/components/ui/button';
 
 interface DeleteCategoryButtonProps {
@@ -12,14 +13,13 @@ interface DeleteCategoryButtonProps {
 }
 
 export function DeleteCategoryButton({ id, name }: DeleteCategoryButtonProps): React.JSX.Element {
+  const [confirm, confirmDialog] = useConfirm();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  function handleDelete(): void {
-    if (!window.confirm(`Delete category "${name}"? This cannot be undone.\n\nNote: categories with transactions or subcategories cannot be deleted.`)) {
-      return;
-    }
+  async function handleDelete(): Promise<void> {
+    if (!(await confirm({ title: `Delete category "${name}"?`, description: 'This cannot be undone. Categories with transactions or subcategories cannot be deleted.', confirmLabel: 'Delete', destructive: true }))) return;
 
     setError(null);
     startTransition(async () => {
@@ -33,18 +33,21 @@ export function DeleteCategoryButton({ id, name }: DeleteCategoryButtonProps): R
   }
 
   return (
-    <div className="flex shrink-0 flex-col items-end gap-1">
-      {error && <p className="max-w-[240px] text-right text-xs text-red-600 dark:text-red-400">{error}</p>}
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={handleDelete}
-        disabled={isPending}
-        className="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-900/20"
-      >
-        {isPending ? 'Deleting…' : 'Delete'}
-      </Button>
-    </div>
+    <>
+      {confirmDialog}
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        {error && <p role="alert" className="max-w-[240px] text-right text-xs text-destructive">{error}</p>}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleDelete}
+          disabled={isPending}
+          className="border-destructive/30 text-destructive hover:bg-destructive/10"
+        >
+          {isPending ? 'Deleting…' : 'Delete'}
+        </Button>
+      </div>
+    </>
   );
 }

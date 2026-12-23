@@ -100,13 +100,13 @@ export function InvoiceForm({ clients, paymentAccounts }: InvoiceFormProps): Rea
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {rootError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {rootError}
         </div>
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label>Client <span className="text-red-500">*</span></Label>
+        <Label>Client <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Select value={clientId} onValueChange={setClientId} disabled={isPending}>
           <SelectTrigger aria-invalid={!!fieldErrors.clientId}>
             <SelectValue placeholder="Select a client" />
@@ -117,7 +117,7 @@ export function InvoiceForm({ clients, paymentAccounts }: InvoiceFormProps): Rea
             ))}
           </SelectContent>
         </Select>
-        {fieldErrors.clientId?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.clientId[0]}</p>}
+        {fieldErrors.clientId?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.clientId[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -141,20 +141,20 @@ export function InvoiceForm({ clients, paymentAccounts }: InvoiceFormProps): Rea
         <p className="text-xs text-muted-foreground">
           Payment details will appear on the PDF so clients know where to pay
         </p>
-        {fieldErrors.paymentAccountId?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.paymentAccountId[0]}</p>}
+        {fieldErrors.paymentAccountId?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.paymentAccountId[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="issueDate">Issue Date <span className="text-red-500">*</span></Label>
+        <Label htmlFor="issueDate">Issue Date <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Input id="issueDate" name="issueDate" type="date" defaultValue={today} required disabled={isPending} aria-invalid={!!fieldErrors.issueDate} />
-        {fieldErrors.issueDate?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.issueDate[0]}</p>}
+        {fieldErrors.issueDate?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.issueDate[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="dueDate">Due Date</Label>
         <Input id="dueDate" name="dueDate" type="date" disabled={isPending} aria-invalid={!!fieldErrors.dueDate} />
         <p className="text-xs text-muted-foreground">Optional</p>
-        {fieldErrors.dueDate?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.dueDate[0]}</p>}
+        {fieldErrors.dueDate?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.dueDate[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -172,13 +172,13 @@ export function InvoiceForm({ clients, paymentAccounts }: InvoiceFormProps): Rea
         <p className="text-xs text-muted-foreground">
           Tax is applied to the subtotal when the invoice is sent
         </p>
-        {fieldErrors.taxRate?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.taxRate[0]}</p>}
+        {fieldErrors.taxRate?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.taxRate[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="notes">Notes</Label>
         <Textarea id="notes" name="notes" rows={4} placeholder="Optional notes for the client" maxLength={2000} disabled={isPending} aria-invalid={!!fieldErrors.notes} />
-        {fieldErrors.notes?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.notes[0]}</p>}
+        {fieldErrors.notes?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.notes[0]}</p>}
       </div>
 
       <div className="flex items-center gap-3 pt-2">
@@ -191,7 +191,7 @@ export function InvoiceForm({ clients, paymentAccounts }: InvoiceFormProps): Rea
       </div>
 
       {clients.length === 0 && (
-        <p className="text-sm text-amber-600 dark:text-amber-400">
+        <p className="text-sm text-warning">
           You need to{' '}
           <Link href="/finance/clients/new" className="underline">
             add a client

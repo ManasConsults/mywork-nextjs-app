@@ -36,6 +36,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
       <div className="shrink-0 px-3 pt-3 pb-1">
         {/* Mobile: brand + back link on row one, nav on its own row. sm+: single 56px row. */}
         <header className="flex flex-wrap items-center justify-between gap-x-5 px-4 py-1 rounded-2xl border border-border/60 bg-background/90 backdrop-blur-sm sm:h-14 sm:flex-nowrap sm:py-0
@@ -56,9 +62,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             ))}
           </nav>
           <div className="flex items-center gap-4 shrink-0">
-            <span className="hidden sm:inline">
+            {/* sr-only rather than hidden so the page h1 still exists for screen readers on mobile */}
+            <div className="sr-only sm:not-sr-only">
               <AdminPageTitle />
-            </span>
+            </div>
             <Link
               href="/dashboard"
               className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:text-foreground transition-colors sm:min-h-0"
@@ -68,7 +75,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </div>
         </header>
       </div>
-      <main className="bg-background mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <main id="main-content" className="bg-background mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </main>
     </div>

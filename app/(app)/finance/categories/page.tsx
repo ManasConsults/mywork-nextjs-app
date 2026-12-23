@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 import type { Category } from '@prisma/client';
@@ -23,13 +24,13 @@ const TYPE_META = {
   WORK_RELATED: {
     label: 'Work-Related',
     badgeCls:
-      'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
+      'bg-warning/15 text-warning',
     dotCls: 'bg-amber-400',
   },
   BUSINESS: {
     label: 'Business',
     badgeCls:
-      'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
+      'bg-success/15 text-success',
     dotCls: 'bg-green-400',
   },
 } as const;
@@ -86,7 +87,7 @@ export default async function CategoriesPage({
         {!showAddForm && !editing && (
           <Link
             href="/finance/categories?add=1"
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+            className={buttonVariants()}
           >
             New Category
           </Link>
@@ -170,7 +171,7 @@ export default async function CategoriesPage({
                       <div className="flex min-w-0 items-center gap-3">
                         {/* Colour dot */}
                         <span
-                          className={cn('h-3 w-3 shrink-0 rounded-full', !cat.colour && meta.dotCls)}
+                          className={cn('size-3 shrink-0 rounded-full', !cat.colour && meta.dotCls)}
                           style={cat.colour ? { backgroundColor: cat.colour } : undefined}
                           aria-hidden="true"
                         />

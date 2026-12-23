@@ -104,7 +104,7 @@ export function RegisterForm(): React.JSX.Element {
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
+          className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {rootError}
         </div>
@@ -127,7 +127,7 @@ export function RegisterForm(): React.JSX.Element {
               placeholder="Jane Doe"
             />
             {fieldErrors.name && (
-              <p id="name-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
+              <p id="name-error" role="alert" className="text-xs text-destructive">
                 {fieldErrors.name}
               </p>
             )}
@@ -148,7 +148,7 @@ export function RegisterForm(): React.JSX.Element {
               placeholder="you@example.com"
             />
             {fieldErrors.email && (
-              <p id="email-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
+              <p id="email-error" role="alert" className="text-xs text-destructive">
                 {fieldErrors.email}
               </p>
             )}
@@ -185,7 +185,7 @@ export function RegisterForm(): React.JSX.Element {
               ))}
             </div>
             {fieldErrors.employmentType && (
-              <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+              <p role="alert" className="text-xs text-destructive">
                 {fieldErrors.employmentType}
               </p>
             )}
@@ -206,7 +206,7 @@ export function RegisterForm(): React.JSX.Element {
               placeholder="Min. 8 chars, 1 uppercase, 1 number"
             />
             {fieldErrors.password ? (
-              <p id="password-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
+              <p id="password-error" role="alert" className="text-xs text-destructive">
                 {fieldErrors.password}
               </p>
             ) : (
@@ -231,7 +231,7 @@ export function RegisterForm(): React.JSX.Element {
               placeholder="••••••••"
             />
             {fieldErrors.confirmPassword && (
-              <p id="confirm-password-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
+              <p id="confirm-password-error" role="alert" className="text-xs text-destructive">
                 {fieldErrors.confirmPassword}
               </p>
             )}
@@ -263,7 +263,7 @@ export function RegisterForm(): React.JSX.Element {
               </Label>
             </div>
             {fieldErrors.acceptTerms && (
-              <p id="accept-terms-error" role="alert" className="text-xs text-red-600 dark:text-red-400">
+              <p id="accept-terms-error" role="alert" className="text-xs text-destructive">
                 {fieldErrors.acceptTerms}
               </p>
             )}

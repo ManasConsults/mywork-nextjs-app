@@ -8,7 +8,7 @@ test.describe('Finance — Accounts', () => {
   });
 
   test('renders the Accounts page', async ({ page }) => {
-    // No <h1> on this page — assert the "New Account" link as the page anchor
+    // The shell h1 only echoes the route title — assert the "New Account" link as the page anchor
     await expect(page.getByRole('link', { name: 'New Account' }).first()).toBeVisible();
   });
 

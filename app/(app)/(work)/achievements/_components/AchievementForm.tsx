@@ -126,7 +126,7 @@ export function AchievementForm({ achievement, tasks }: AchievementFormProps): R
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {rootError && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {rootError}
         </div>
       )}
@@ -142,7 +142,7 @@ export function AchievementForm({ achievement, tasks }: AchievementFormProps): R
           disabled={isPending}
         />
         {fieldErrors.title?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.title[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.title[0]}</p>
         )}
       </div>
 
@@ -158,7 +158,7 @@ export function AchievementForm({ achievement, tasks }: AchievementFormProps): R
           disabled={isPending}
         />
         {fieldErrors.description?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.description[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.description[0]}</p>
         )}
       </div>
 
@@ -179,7 +179,7 @@ export function AchievementForm({ achievement, tasks }: AchievementFormProps): R
             </SelectContent>
           </Select>
           {fieldErrors.category?.[0] && (
-            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.category[0]}</p>
+            <p role="alert" className="text-xs text-destructive">{fieldErrors.category[0]}</p>
           )}
         </div>
 
@@ -194,7 +194,7 @@ export function AchievementForm({ achievement, tasks }: AchievementFormProps): R
             disabled={isPending}
           />
           {fieldErrors.dateAchieved?.[0] && (
-            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.dateAchieved[0]}</p>
+            <p role="alert" className="text-xs text-destructive">{fieldErrors.dateAchieved[0]}</p>
           )}
         </div>
       </div>
@@ -203,7 +203,7 @@ export function AchievementForm({ achievement, tasks }: AchievementFormProps): R
         <Label>Impact rating</Label>
         <StarRating value={impactRating} onChange={setImpactRating} />
         {fieldErrors.impactRating?.[0] && (
-          <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.impactRating[0]}</p>
+          <p role="alert" className="text-xs text-destructive">{fieldErrors.impactRating[0]}</p>
         )}
       </div>
 
@@ -224,7 +224,7 @@ export function AchievementForm({ achievement, tasks }: AchievementFormProps): R
             </SelectContent>
           </Select>
           {fieldErrors.taskId?.[0] && (
-            <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.taskId[0]}</p>
+            <p role="alert" className="text-xs text-destructive">{fieldErrors.taskId[0]}</p>
           )}
         </div>
       )}

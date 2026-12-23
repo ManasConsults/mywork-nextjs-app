@@ -155,7 +155,7 @@ export default async function TimesheetsPage({
 
       {/* Add entry form — shown when no clients exist */}
       {clients.length === 0 && (
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800/60 dark:bg-amber-900/20 dark:text-amber-300">
+        <div className="mb-6 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
           Add a client first before logging timesheet entries.
         </div>
       )}
