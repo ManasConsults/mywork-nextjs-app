@@ -79,7 +79,7 @@ export function SettingsForm({ initialFiscalYearStartMonth, initialCurrency, ini
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -141,7 +141,7 @@ export function SettingsForm({ initialFiscalYearStartMonth, initialCurrency, ini
                 disabled={isPending}
                 onClick={() => setThemeColor(key)}
                 className={cn(
-                  'flex h-8 w-8 items-center justify-center rounded-full transition-all duration-150',
+                  'flex size-8 items-center justify-center rounded-full transition-all duration-150',
                   'ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isSelected ? 'ring-2 ring-ring scale-110' : 'hover:scale-105',
                 )}

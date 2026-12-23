@@ -115,19 +115,19 @@ export function CategoryForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {rootError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {rootError}
         </div>
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="name">Name <span className="text-red-500">*</span></Label>
+        <Label htmlFor="name">Name <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Input id="name" name="name" type="text" defaultValue={category?.name ?? ''} placeholder="e.g. Groceries" required disabled={isPending} aria-invalid={!!fieldErrors.name} />
-        {fieldErrors.name?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.name[0]}</p>}
+        {fieldErrors.name?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.name[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label>Type <span className="text-red-500">*</span></Label>
+        <Label>Type <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Select value={type} onValueChange={(v) => setType(v as typeof type)} disabled={isPending}>
           <SelectTrigger aria-invalid={!!fieldErrors.type}>
             <SelectValue />
@@ -138,7 +138,7 @@ export function CategoryForm({
             ))}
           </SelectContent>
         </Select>
-        {fieldErrors.type?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.type[0]}</p>}
+        {fieldErrors.type?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.type[0]}</p>}
       </div>
 
       {isTaxRelevant && (
@@ -146,7 +146,7 @@ export function CategoryForm({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="businessUsePct">Work / business use %</Label>
             <Input id="businessUsePct" name="businessUsePct" type="number" inputMode="numeric" min={0} max={100} step={1} defaultValue={category?.businessUsePct ?? 100} disabled={isPending} aria-invalid={!!fieldErrors.businessUsePct} aria-describedby="businessUsePct-hint" />
-            {fieldErrors.businessUsePct?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.businessUsePct[0]}</p>}
+            {fieldErrors.businessUsePct?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.businessUsePct[0]}</p>}
             <p id="businessUsePct-hint" className="text-xs text-muted-foreground">Share of each expense that is deductible, e.g. 60 for a phone used 60% for work.</p>
           </div>
 
@@ -170,7 +170,7 @@ export function CategoryForm({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="colour">Colour (optional)</Label>
         <Input id="colour" name="colour" type="text" defaultValue={category?.colour ?? ''} placeholder="e.g. #3b82f6 or teal" maxLength={20} disabled={isPending} aria-invalid={!!fieldErrors.colour} />
-        {fieldErrors.colour?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.colour[0]}</p>}
+        {fieldErrors.colour?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.colour[0]}</p>}
         <p className="text-xs text-muted-foreground">Enter a hex colour code (e.g. #3b82f6) or a CSS colour name.</p>
       </div>
 

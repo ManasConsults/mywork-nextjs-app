@@ -12,6 +12,6 @@ export function AdminPageTitle(): React.JSX.Element {
   const pathname = usePathname();
   const title = TITLES[pathname] ?? 'Admin';
   return (
-    <span className="text-base font-semibold text-foreground">{title}</span>
+    <h1 className="text-base font-semibold text-foreground">{title}</h1>
   );
 }

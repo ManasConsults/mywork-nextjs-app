@@ -82,14 +82,14 @@ export function AddTimesheetEntryForm({ clients }: AddTimesheetEntryFormProps): 
       </div>
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {error}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label>Client <span className="text-red-500">*</span></Label>
+          <Label>Client <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Select value={clientId} onValueChange={setClientId} disabled={isPending}>
             <SelectTrigger aria-invalid={!!fieldErrors.clientId}>
               <SelectValue placeholder="Select a client…" />
@@ -100,25 +100,25 @@ export function AddTimesheetEntryForm({ clients }: AddTimesheetEntryFormProps): 
               ))}
             </SelectContent>
           </Select>
-          {fieldErrors.clientId?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.clientId[0]}</p>}
+          {fieldErrors.clientId?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.clientId[0]}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="date">Date <span className="text-red-500">*</span></Label>
+          <Label htmlFor="date">Date <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Input id="date" name="date" type="date" required defaultValue={todayStr} disabled={isPending} aria-invalid={!!fieldErrors.date} />
-          {fieldErrors.date?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.date[0]}</p>}
+          {fieldErrors.date?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.date[0]}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="hours">Hours <span className="text-red-500">*</span></Label>
+          <Label htmlFor="hours">Hours <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Input id="hours" name="hours" type="number" step="0.25" min="0.25" max="24" required placeholder="e.g. 2.5" disabled={isPending} aria-invalid={!!fieldErrors.hours} />
-          {fieldErrors.hours?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.hours[0]}</p>}
+          {fieldErrors.hours?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.hours[0]}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <Label htmlFor="description">Description <span className="text-red-500">*</span></Label>
+          <Label htmlFor="description">Description <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Textarea id="description" name="description" rows={2} required placeholder="What did you work on?" disabled={isPending} aria-invalid={!!fieldErrors.description} />
-          {fieldErrors.description?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.description[0]}</p>}
+          {fieldErrors.description?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.description[0]}</p>}
         </div>
 
         <div className="flex justify-end sm:col-span-2">

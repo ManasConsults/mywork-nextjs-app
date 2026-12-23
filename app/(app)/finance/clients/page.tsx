@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 
@@ -21,7 +22,7 @@ export default async function ClientsPage(): Promise<React.JSX.Element> {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/finance/clients/new"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          className={buttonVariants()}
         >
           + New Client
         </Link>
@@ -35,7 +36,7 @@ export default async function ClientsPage(): Promise<React.JSX.Element> {
           </p>
           <Link
             href="/finance/clients/new"
-            className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+            className={buttonVariants({ className: 'mt-4' })}
           >
             Add client
           </Link>
@@ -83,8 +84,8 @@ export default async function ClientsPage(): Promise<React.JSX.Element> {
                     <span
                       className={
                         client.totalOutstanding > 0
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-green-600 dark:text-green-400'
+                          ? 'text-warning'
+                          : 'text-success'
                       }
                     >
                       {fromMinorUnit(client.totalOutstanding, client.currency)}
@@ -94,7 +95,7 @@ export default async function ClientsPage(): Promise<React.JSX.Element> {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/finance/clients/${client.id}/edit`}
-                        className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/40"
+                        className={buttonVariants({ variant: 'outline', size: 'sm' })}
                       >
                         Edit
                       </Link>

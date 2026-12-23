@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
@@ -70,13 +71,13 @@ export default async function TasksPage({ searchParams }: TasksPageProps): Promi
         <div className="flex items-center gap-3">
           <Link
             href="/tasks/board"
-            className="rounded-md border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/40 dark:text-muted-foreground"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             Board view
           </Link>
           <Link
             href="/tasks/new"
-            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className={buttonVariants()}
           >
             New task
           </Link>

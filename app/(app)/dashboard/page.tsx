@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { Suspense } from 'react';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
@@ -27,7 +28,7 @@ export default async function DashboardPage(): Promise<React.JSX.Element> {
       <div className="mt-10">
         <Link
           href="/tasks"
-          className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          className={buttonVariants()}
         >
           Go to Tasks
         </Link>

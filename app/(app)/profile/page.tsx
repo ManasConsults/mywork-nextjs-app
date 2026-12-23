@@ -27,16 +27,16 @@ export default async function ProfilePage(): Promise<React.JSX.Element> {
   return (
     <div className="mx-auto max-w-2xl">
       {/* Avatar + identity summary */}
-      <div style={{ marginTop: '1.5rem' }} className="flex items-center gap-4 rounded-lg border border-border bg-card p-6">
+      <div className="mt-6 flex items-center gap-4 rounded-lg border border-border bg-card p-6">
         {user.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={user.image}
             alt={user.name ?? 'Avatar'}
-            className="h-16 w-16 rounded-full object-cover"
+            className="size-16 rounded-full object-cover"
           />
         ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-xl font-semibold text-primary">
+          <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-xl font-semibold text-primary">
             {initials}
           </div>
         )}
@@ -52,7 +52,7 @@ export default async function ProfilePage(): Promise<React.JSX.Element> {
       </div>
 
       {/* Tabbed settings card */}
-      <div style={{ marginTop: '1.5rem' }}>
+      <div className="mt-6">
         <ProfileTabs
           name={user.name}
           image={user.image}

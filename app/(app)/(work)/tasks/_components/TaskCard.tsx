@@ -12,9 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const PRIORITY_BADGE_VARIANT: Record<string, string> = {
   LOW: 'bg-muted text-muted-foreground',
-  MEDIUM: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+  MEDIUM: 'bg-warning/15 text-warning',
   HIGH: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
-  CRITICAL: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+  CRITICAL: 'bg-destructive/15 text-destructive',
 };
 
 const PRIORITY_LABELS: Record<string, string> = {

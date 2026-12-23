@@ -77,45 +77,45 @@ export function AssetForm({ asset, employmentType }: AssetFormProps): React.JSX.
 
   function error(name: keyof FieldErrors): React.JSX.Element | null {
     const message = fieldErrors[name]?.[0];
-    return message ? <p className="text-xs text-red-600 dark:text-red-400">{message}</p> : null;
+    return message ? <p className="text-xs text-destructive">{message}</p> : null;
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {rootError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {rootError}
         </div>
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="name">Name <span className="text-red-500">*</span></Label>
+        <Label htmlFor="name">Name <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Input id="name" name="name" type="text" maxLength={200} defaultValue={asset?.name ?? ''} placeholder="e.g. MacBook Pro" required disabled={isPending} aria-invalid={!!fieldErrors.name} />
         {error('name')}
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="cost">Cost <span className="text-red-500">*</span></Label>
+          <Label htmlFor="cost">Cost <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Input id="cost" name="cost" type="number" inputMode="decimal" step="0.01" min="0.01" defaultValue={asset ? (asset.cost / 100).toFixed(2) : ''} placeholder="0.00" required disabled={isPending} aria-invalid={!!fieldErrors.cost} />
           {error('cost')}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="purchaseDate">First used for work <span className="text-red-500">*</span></Label>
+          <Label htmlFor="purchaseDate">First used for work <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Input id="purchaseDate" name="purchaseDate" type="date" defaultValue={asset ? isoDate(asset.purchaseDate) : isoDate(new Date())} required disabled={isPending} aria-invalid={!!fieldErrors.purchaseDate} />
           {error('purchaseDate')}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="effectiveLifeYears">Effective life (years) <span className="text-red-500">*</span></Label>
+          <Label htmlFor="effectiveLifeYears">Effective life (years) <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Input id="effectiveLifeYears" name="effectiveLifeYears" type="number" inputMode="decimal" step="0.5" min="0.5" max="100" defaultValue={asset?.effectiveLifeYears ?? ''} placeholder="e.g. 2" required disabled={isPending} aria-invalid={!!fieldErrors.effectiveLifeYears} aria-describedby="effectiveLifeYears-hint" />
           {error('effectiveLifeYears')}
           <p id="effectiveLifeYears-hint" className="text-xs text-muted-foreground">From the ATO effective life table, e.g. laptops 2, desktops 4, office furniture 10.</p>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="workUsePct">Work use % <span className="text-red-500">*</span></Label>
+          <Label htmlFor="workUsePct">Work use % <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Input id="workUsePct" name="workUsePct" type="number" inputMode="numeric" step="1" min="1" max="100" defaultValue={asset?.workUsePct ?? 100} required disabled={isPending} aria-invalid={!!fieldErrors.workUsePct} />
           {error('workUsePct')}
         </div>
@@ -123,7 +123,7 @@ export function AssetForm({ asset, employmentType }: AssetFormProps): React.JSX.
 
       {showContext && (
         <div className="flex flex-col gap-1.5">
-          <Label>Used for <span className="text-red-500">*</span></Label>
+          <Label>Used for <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Select value={workContext} onValueChange={(v) => setWorkContext(v as WorkContext)} disabled={isPending}>
             <SelectTrigger aria-invalid={!!fieldErrors.workContext}><SelectValue /></SelectTrigger>
             <SelectContent>

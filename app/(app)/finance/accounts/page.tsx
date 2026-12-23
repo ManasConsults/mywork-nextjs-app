@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 
@@ -36,7 +37,7 @@ export default async function AccountsPage(): Promise<React.JSX.Element> {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/finance/accounts/new"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          className={buttonVariants()}
         >
           New Account
         </Link>
@@ -50,7 +51,7 @@ export default async function AccountsPage(): Promise<React.JSX.Element> {
           </p>
           <Link
             href="/finance/accounts/new"
-            className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+            className={buttonVariants({ className: 'mt-4' })}
           >
             Add account
           </Link>
@@ -73,7 +74,7 @@ export default async function AccountsPage(): Promise<React.JSX.Element> {
                       {acc.name}
                     </span>
                     {acc.isDefault && (
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
                         Default
                       </span>
                     )}
@@ -92,7 +93,7 @@ export default async function AccountsPage(): Promise<React.JSX.Element> {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/finance/accounts/${acc.id}`}
-                      className="rounded-lg border border-border px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/40"
+                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
                     >
                       View
                     </Link>

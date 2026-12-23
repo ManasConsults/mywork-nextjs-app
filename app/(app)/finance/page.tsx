@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 import { z } from 'zod';
@@ -92,7 +93,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps): P
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/finance/transactions/new"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          className={buttonVariants()}
         >
           New Transaction
         </Link>
@@ -153,7 +154,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps): P
             <p className="text-sm text-muted-foreground">No accounts yet.</p>
             <Link
               href="/finance/accounts/new"
-              className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+              className={buttonVariants({ className: 'mt-3' })}
             >
               Add account
             </Link>
@@ -172,7 +173,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps): P
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {ACCOUNT_TYPE_LABELS[acc.type] ?? acc.type}
                       {acc.isDefault && (
-                        <span className="ml-2 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                        <span className="ml-2 rounded-full bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
                           Default
                         </span>
                       )}
@@ -210,7 +211,7 @@ export default async function FinancePage({ searchParams }: FinancePageProps): P
             <p className="text-sm text-muted-foreground">No transactions recorded yet.</p>
             <Link
               href="/finance/transactions/new"
-              className="mt-3 inline-block rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+              className={buttonVariants({ className: 'mt-3' })}
             >
               Add first transaction
             </Link>

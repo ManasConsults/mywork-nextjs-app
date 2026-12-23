@@ -72,11 +72,11 @@ export function ExportButtons({
   return (
     <div className="flex gap-2">
       <Button variant="outline" size="sm" onClick={handleMarkdownDownload} title="Download as Markdown" className="gap-1.5">
-        <Download className="h-3.5 w-3.5" />
+        <Download className="size-3.5" />
         Markdown
       </Button>
       <Button variant="outline" size="sm" onClick={handlePrint} title="Print as PDF" className="gap-1.5">
-        <Printer className="h-3.5 w-3.5" />
+        <Printer className="size-3.5" />
         Print PDF
       </Button>
     </div>

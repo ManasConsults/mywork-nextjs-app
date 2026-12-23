@@ -154,7 +154,7 @@ export function TransactionForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {rootError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {rootError}
         </div>
       )}
@@ -166,63 +166,63 @@ export function TransactionForm({
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label>Type <span className="text-red-500">*</span></Label>
+        <Label>Type <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Select value={selectedType} onValueChange={(v) => setSelectedType(v as TxType)} disabled={isPending}>
           <SelectTrigger aria-invalid={!!fieldErrors.type}><SelectValue /></SelectTrigger>
           <SelectContent>
             {typeOptions.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
           </SelectContent>
         </Select>
-        {fieldErrors.type?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.type[0]}</p>}
+        {fieldErrors.type?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.type[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label>Account <span className="text-red-500">*</span></Label>
+        <Label>Account <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Select value={accountId} onValueChange={setAccountId} disabled={isPending}>
           <SelectTrigger aria-invalid={!!fieldErrors.accountId}><SelectValue placeholder="Select an account…" /></SelectTrigger>
           <SelectContent>
             {accounts.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}
           </SelectContent>
         </Select>
-        {fieldErrors.accountId?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.accountId[0]}</p>}
+        {fieldErrors.accountId?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.accountId[0]}</p>}
       </div>
 
       {showTransferDest && (
         <div className="flex flex-col gap-1.5">
-          <Label>Transfer to account <span className="text-red-500">*</span></Label>
+          <Label>Transfer to account <span aria-hidden="true" className="text-destructive">*</span></Label>
           <Select value={transferToAccountId} onValueChange={setTransferToAccountId} disabled={isPending}>
             <SelectTrigger aria-invalid={!!fieldErrors.transferToAccountId}><SelectValue placeholder="Select destination account…" /></SelectTrigger>
             <SelectContent>
               {accounts.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}</SelectItem>)}
             </SelectContent>
           </Select>
-          {fieldErrors.transferToAccountId?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.transferToAccountId[0]}</p>}
+          {fieldErrors.transferToAccountId?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.transferToAccountId[0]}</p>}
         </div>
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="amount">Amount <span className="text-red-500">*</span></Label>
+        <Label htmlFor="amount">Amount <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Input ref={amountRef} id="amount" name="amount" type="number" step="0.01" min="0.01" defaultValue={defaultAmountDecimal} placeholder="0.00" disabled={isPending} aria-invalid={!!fieldErrors.amount} />
-        {fieldErrors.amount?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.amount[0]}</p>}
+        {fieldErrors.amount?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.amount[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="date">Date <span className="text-red-500">*</span></Label>
+        <Label htmlFor="date">Date <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Input id="date" name="date" type="date" defaultValue={defaultDate} disabled={isPending} aria-invalid={!!fieldErrors.date} />
-        {fieldErrors.date?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.date[0]}</p>}
+        {fieldErrors.date?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.date[0]}</p>}
       </div>
 
       {!isEdit && (
         <div className="rounded-lg border border-border bg-muted/50 p-4">
           <label className="flex cursor-pointer items-center gap-3">
-            <input type="checkbox" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} className="h-4 w-4 rounded border-border text-primary focus:ring-ring" />
+            <input type="checkbox" checked={isRecurring} onChange={(e) => setIsRecurring(e.target.checked)} className="size-4 rounded border-border text-primary focus:ring-ring" />
             <span className="text-sm font-medium text-foreground">Make this a recurring transaction</span>
           </label>
 
           {isRecurring && (
             <div className="mt-4 flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label>Frequency <span className="text-red-500">*</span></Label>
+                <Label>Frequency <span aria-hidden="true" className="text-destructive">*</span></Label>
                 <Select value={selectedFrequency} onValueChange={setSelectedFrequency} disabled={isPending}>
                   <SelectTrigger aria-invalid={!!fieldErrors.recurFrequency}><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -233,13 +233,13 @@ export function TransactionForm({
                     <SelectItem value="ANNUALLY">Annually</SelectItem>
                   </SelectContent>
                 </Select>
-                {fieldErrors.recurFrequency?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.recurFrequency[0]}</p>}
+                {fieldErrors.recurFrequency?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.recurFrequency[0]}</p>}
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="recurEndsAt">Repeat until (optional)</Label>
                 <Input id="recurEndsAt" name="recurEndsAt" type="date" min={todayIso()} disabled={isPending} aria-invalid={!!fieldErrors.recurEndsAt} />
                 <p className="text-xs text-muted-foreground">Leave blank to repeat indefinitely.</p>
-                {fieldErrors.recurEndsAt?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.recurEndsAt[0]}</p>}
+                {fieldErrors.recurEndsAt?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.recurEndsAt[0]}</p>}
               </div>
             </div>
           )}
@@ -247,14 +247,14 @@ export function TransactionForm({
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label>Category <span className="text-red-500">*</span></Label>
+        <Label>Category <span aria-hidden="true" className="text-destructive">*</span></Label>
         <Select value={categoryId} onValueChange={setCategoryId} disabled={isPending}>
           <SelectTrigger aria-invalid={!!fieldErrors.categoryId}><SelectValue placeholder="Select a category…" /></SelectTrigger>
           <SelectContent>
             {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
           </SelectContent>
         </Select>
-        {fieldErrors.categoryId?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.categoryId[0]}</p>}
+        {fieldErrors.categoryId?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.categoryId[0]}</p>}
       </div>
 
       {showGst && (
@@ -266,7 +266,7 @@ export function TransactionForm({
               1/11 of amount
             </Button>
           </div>
-          {fieldErrors.gstAmount?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.gstAmount[0]}</p>}
+          {fieldErrors.gstAmount?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.gstAmount[0]}</p>}
           <p id="gstAmount-hint" className="text-xs text-muted-foreground">From the tax invoice. Leave blank for GST-free purchases.</p>
         </div>
       )}
@@ -274,13 +274,13 @@ export function TransactionForm({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="description">Description (optional)</Label>
         <Input id="description" name="description" type="text" defaultValue={transaction?.description ?? ''} placeholder="e.g. Weekly groceries" maxLength={500} disabled={isPending} />
-        {fieldErrors.description?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.description[0]}</p>}
+        {fieldErrors.description?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.description[0]}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="reference">Reference (optional)</Label>
         <Input id="reference" name="reference" type="text" defaultValue={transaction?.reference ?? ''} placeholder="e.g. INV-0042" maxLength={100} disabled={isPending} />
-        {fieldErrors.reference?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.reference[0]}</p>}
+        {fieldErrors.reference?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.reference[0]}</p>}
       </div>
 
       {showWorkContext && (
@@ -293,7 +293,7 @@ export function TransactionForm({
               {WORK_CONTEXT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
             </SelectContent>
           </Select>
-          {fieldErrors.workContext?.[0] && <p className="text-xs text-red-600 dark:text-red-400">{fieldErrors.workContext[0]}</p>}
+          {fieldErrors.workContext?.[0] && <p role="alert" className="text-xs text-destructive">{fieldErrors.workContext[0]}</p>}
         </div>
       )}
 

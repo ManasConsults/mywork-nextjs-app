@@ -17,11 +17,11 @@ const COLUMN_CONFIG: Record<string, { label: string; headerClass: string }> = {
   },
   BLOCKED: {
     label: 'On Hold',
-    headerClass: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300',
+    headerClass: 'border-warning/30 bg-warning/10 text-warning',
   },
   DONE: {
     label: 'Done',
-    headerClass: 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300',
+    headerClass: 'border-success/30 bg-success/10 text-success',
   },
 };
 

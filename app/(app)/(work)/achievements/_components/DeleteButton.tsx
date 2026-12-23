@@ -3,6 +3,7 @@
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { useConfirm } from '@/components/ui/use-confirm';
 import { Button } from '@/components/ui/button';
 
 interface DeleteButtonProps {
@@ -12,11 +13,12 @@ interface DeleteButtonProps {
 }
 
 export function DeleteButton({ id, title, action }: DeleteButtonProps): React.JSX.Element {
+  const [confirm, confirmDialog] = useConfirm();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  function handleDelete() {
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+  async function handleDelete() {
+    if (!(await confirm({ title: `Delete "${title}"?`, description: 'This cannot be undone.', confirmLabel: 'Delete', destructive: true }))) return;
     startTransition(async () => {
       await action(id);
       router.push('/achievements');
@@ -24,14 +26,17 @@ export function DeleteButton({ id, title, action }: DeleteButtonProps): React.JS
   }
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={handleDelete}
-      disabled={isPending}
-      className="text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-900/20"
-    >
-      {isPending ? 'Deleting…' : 'Delete achievement'}
-    </Button>
+    <>
+      {confirmDialog}
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={handleDelete}
+        disabled={isPending}
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+      >
+        {isPending ? 'Deleting…' : 'Delete achievement'}
+      </Button>
+    </>
   );
 }

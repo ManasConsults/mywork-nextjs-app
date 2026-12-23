@@ -81,7 +81,7 @@ function RoleBadge({ role }: { role: string }): React.JSX.Element {
 function UserAvatar({ name, email }: { name: string | null; email: string }): React.JSX.Element {
   const initial = (name ?? email)[0]?.toUpperCase() ?? '?';
   return (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
+    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
       {initial}
     </span>
   );

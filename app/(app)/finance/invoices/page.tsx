@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { getServerSession } from 'next-auth';
 import type { Metadata } from 'next';
 
@@ -22,9 +23,9 @@ const STATUS_LABELS: Record<string, string> = {
 const STATUS_BADGE_CLS: Record<string, string> = {
   DRAFT: 'bg-accent text-muted-foreground',
   SENT: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  OVERDUE: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-  PAID: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  CANCELLED: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  OVERDUE: 'bg-warning/15 text-warning',
+  PAID: 'bg-success/15 text-success',
+  CANCELLED: 'bg-destructive/15 text-destructive',
 };
 
 const FILTER_TABS: { label: string; value: string | undefined }[] = [
@@ -74,7 +75,7 @@ export default async function InvoicesPage({
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/finance/invoices/new"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition-colors"
+          className={buttonVariants()}
         >
           + New Invoice
         </Link>
@@ -177,7 +178,7 @@ export default async function InvoicesPage({
                       <span className="inline-flex items-center justify-end gap-2">
                         <Link
                           href={`/finance/invoices/${invoice.id}`}
-                          className="rounded-lg border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/40"
+                          className={buttonVariants({ variant: 'outline', size: 'sm' })}
                         >
                           View
                         </Link>

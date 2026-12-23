@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { Search } from 'lucide-react';
+
+import { Input } from '@/components/ui/input';
 
 type SearchResultItem = {
   id: string;
@@ -68,139 +71,53 @@ export function GlobalSearch(): React.JSX.Element {
 
   return (
     <div>
-      {/* Search input */}
-      <div style={{ position: 'relative' }}>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{
-            position: 'absolute',
-            left: '0.75rem',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            color: '#a1a1aa',
-            pointerEvents: 'none',
-          }}
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.35-4.35" />
-        </svg>
-        <input
+        />
+        <Input
           type="search"
+          aria-label="Search"
           placeholder="Search tasks, notes, work logs…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          style={{
-            width: '100%',
-            boxSizing: 'border-box',
-            borderRadius: '0.5rem',
-            border: '1px solid #e4e4e7',
-            backgroundColor: '#ffffff',
-            padding: '0.5rem 1rem 0.5rem 2.25rem',
-            fontSize: '0.875rem',
-            color: '#18181b',
-            outline: 'none',
-          }}
-          onFocus={(e) => (e.currentTarget.style.borderColor = '#0d9488')}
-          onBlur={(e) => (e.currentTarget.style.borderColor = '#e4e4e7')}
+          className="pl-9"
         />
       </div>
 
-      {/* Results */}
       {showResults && (
-        <div style={{ marginTop: '1.25rem' }}>
-          {loading && (
-            <p style={{ fontSize: '0.875rem', color: '#a1a1aa' }}>Searching…</p>
-          )}
+        <div className="mt-5" aria-live="polite">
+          {loading && <p className="text-sm text-muted-foreground">Searching…</p>}
 
           {!loading && searched && !hasResults && (
-            <p style={{ fontSize: '0.875rem', color: '#a1a1aa' }}>
-              No results for &ldquo;{query}&rdquo;
-            </p>
+            <p className="text-sm text-muted-foreground">No results for &ldquo;{query}&rdquo;</p>
           )}
 
           {!loading && hasResults && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            <div className="flex flex-col gap-6">
               {TYPE_ORDER.map((type) => {
                 const items = grouped[type];
                 if (!items?.length) return null;
                 return (
-                  <div key={type}>
-                    <p
-                      style={{
-                        marginBottom: '0.5rem',
-                        fontSize: '0.75rem',
-                        fontWeight: 600,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                        color: '#a1a1aa',
-                      }}
-                    >
+                  <section key={type} aria-label={TYPE_LABELS[type]}>
+                    <h2 className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       {TYPE_LABELS[type]}
-                    </p>
-                    <ul
-                      style={{
-                        listStyle: 'none',
-                        margin: 0,
-                        padding: 0,
-                        borderRadius: '0.5rem',
-                        border: '1px solid #e4e4e7',
-                        backgroundColor: '#ffffff',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      {items.map((r, i) => (
-                        <li
-                          key={r.id}
-                          style={{
-                            borderTop: i > 0 ? '1px solid #f4f4f5' : 'none',
-                          }}
-                        >
+                    </h2>
+                    <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+                      {items.map((r) => (
+                        <li key={r.id}>
                           <Link
                             href={r.href}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              padding: '0.625rem 1rem',
-                              fontSize: '0.875rem',
-                              textDecoration: 'none',
-                              color: 'inherit',
-                            }}
-                            onMouseEnter={(e) =>
-                              (e.currentTarget.style.backgroundColor = '#f9fafb')
-                            }
-                            onMouseLeave={(e) =>
-                              (e.currentTarget.style.backgroundColor = 'transparent')
-                            }
+                            className="flex min-h-11 items-center justify-between gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-accent"
                           >
-                            <span style={{ fontWeight: 500, color: '#18181b' }}>
-                              {r.title}
-                            </span>
-                            {r.meta && (
-                              <span
-                                style={{
-                                  fontSize: '0.75rem',
-                                  color: '#a1a1aa',
-                                  flexShrink: 0,
-                                  marginLeft: '0.75rem',
-                                }}
-                              >
-                                {r.meta}
-                              </span>
-                            )}
+                            <span className="font-medium text-foreground">{r.title}</span>
+                            {r.meta && <span className="shrink-0 text-xs text-muted-foreground">{r.meta}</span>}
                           </Link>
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </section>
                 );
               })}
             </div>

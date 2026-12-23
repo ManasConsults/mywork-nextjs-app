@@ -41,7 +41,7 @@ export function ProfileForm({ initialName, initialImage, email }: ProfileFormPro
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -85,7 +85,7 @@ export function ProfileForm({ initialName, initialImage, email }: ProfileFormPro
           <img
             src={image}
             alt="Avatar preview"
-            className="mt-2 h-12 w-12 rounded-full object-cover"
+            className="mt-2 size-12 rounded-full object-cover"
             onError={(e) => {
               (e.target as HTMLImageElement).style.display = 'none';
             }}

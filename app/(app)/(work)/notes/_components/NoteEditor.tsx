@@ -258,7 +258,7 @@ export function NoteEditor({
         }
       `}</style>
       {rootError && (
-        <div className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {rootError}
         </div>
       )}
